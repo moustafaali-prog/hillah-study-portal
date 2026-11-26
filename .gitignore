@@ -1,0 +1,13 @@
+# Local backup and test artifacts
+*.bak
+google_sites.pre-rbac-backup.html
+.playwright/
+test-results/
+node_modules/
+*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

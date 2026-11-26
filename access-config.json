@@ -1,0 +1,42 @@
+{
+  "portalActive": true,
+  "roles": {
+    "supervisor": {
+      "label": "المشرف",
+      "passcode": "7391",
+      "sections": [
+        "fieldguide",
+        "sampling",
+        "parent-card",
+        "parent-form",
+        "protocol",
+        "expert-form",
+        "expert-card",
+        "cvi",
+        "spss",
+        "apps-script",
+        "link-editor",
+        "package"
+      ]
+    },
+    "student": {
+      "label": "الطلبة",
+      "passcode": "2046",
+      "sections": [
+        "fieldguide",
+        "sampling",
+        "parent-card",
+        "parent-form"
+      ]
+    },
+    "expert": {
+      "label": "المحكمون",
+      "passcode": "8153",
+      "sections": [
+        "protocol",
+        "expert-form",
+        "expert-card"
+      ]
+    }
+  }
+}
