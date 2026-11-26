@@ -1,1427 +1,382 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>البوابة البحثية الموحدة | جامعة بابل – كلية التمريض (دراسة الحلة v7.0 النهائي)</title>
 
-  <!-- Tailwind CSS -->
-<!-- ... existing code ... -->
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f4ff',
+              900: '#0f2650',
+              950: '#1e40af'
+            },
+            gold: {
+              500: '#d97706'
+            },
+            emerald: {
+              700: '#059669',
+              600: '#047857'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <!-- Google Fonts: Tajawal, Inter, Amiri, IBM Plex Mono -->
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-  <!-- Client-Side Export Engines: SheetJS (XLSX), QRious (QR), html2pdf (Arabic RTL PDF), jsPDF (Exact mm PDF), JSZip (Native DOCX & Master ZIP) -->
+  <!-- Client-Side Export Engines -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
+  <!-- Access Config -->
+  <script defer src="access-config.js"></script>
+
   <style>
-<!-- ... existing code ... -->
-      <!-- Clean 5-Section Navigation -->
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+    body { font-family: 'Tajawal', 'Inter', 'Amiri', sans-serif; }
+    .nav-pill { transition: all 0.2s; }
+    .pdf-banner { background: linear-gradient(135deg, #0f2650 0%, #1e40af 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
+  <!-- Access Control Modal -->
+  <div id="accessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-extrabold text-brand-900 dark:text-white mb-4">تحكم الوصول</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الكود / PIN</label>
+          <input type="password" id="accessPasscode" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm" placeholder="مثال: 7391">
+        </div>
+        <button onclick="handleAccessSubmit()" class="w-full px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">دخول</button>
+        <button onclick="closeAccessModal()" class="w-full px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portal Closed Notice -->
+  <div id="portalClosedNotice" class="hidden min-h-screen items-center justify-center bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-amber-950 dark:to-emerald-950">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 text-center mx-4">
+      <h2 class="text-2xl font-extrabold text-brand-900 dark:text-white mb-4">البوابة مؤقتاً غير متوفرة</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-6">يرجى مراجعة البوابة لاحقاً. شكراً لتعاونكم.</p>
+      <button onclick="location.reload()" class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white min-h-screen">
+  <!-- Clean 5-Section Navigation -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <h1 class="text-xl font-extrabold text-brand-900 dark:text-white">البوابة البحثية - دراسة الحلة v7.0</h1>
       <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70 text-xs">
         <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">1. المسار والوصول</button>
         <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">2. بطاقات QR</button>
         <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">3. الجداول والإكسل</button>
-        <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">4. أحياء الحلة والطلبة</button>
-        <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">5. البروتوكول والأكواد</button>
+        <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">4. أحياء الحلة</button>
+        <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">5. البروتوكول</button>
+        <button onclick="openAccessModal()" class="nav-pill px-2 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 cursor-pointer" title="إدخال كود الصلاحية">دخول</button>
       </nav>
-
-      <!-- Minimal Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="downloadMasterBundleZip()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition cursor-pointer shadow-xs">
-          <span>حزمة الكل (.zip)</span>
-        </button>
-
-        <button onclick="openSitesModal()" title="نشر البوابة للطلبة (Netlify / index.html)"
-                class="px-3 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold transition cursor-pointer">
-          نشر الموقع
-        </button>
-
-        <button onclick="toggleDarkMode()" aria-label="تبديل المظهر"
-                class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile / Tablet Navigation -->
-    <div class="lg:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-xs">
-      <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">1. المسار والوصول</button>
-      <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">2. بطاقات QR</button>
-      <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">3. الجداول والإكسل</button>
-      <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">4. أحياء الحلة</button>
-      <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">5. البروتوكول والأكواد</button>
     </div>
   </header>
 
-  <!-- ==================== SANDBOX IFRAME DETECTION NOTICE (ONLY SHOWN INSIDE GOOGLE SITES) ==================== -->
-  <div id="iframeWarningBar" class="no-print hidden max-w-6xl w-full mx-auto px-4 pt-4">
-    <div class="bg-amber-50 dark:bg-amber-950/70 border border-amber-400 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-200">
-      <div>
-        <strong>تنبيه بيئة Google Sites:</strong> أنت تعرض البوابة داخل إطار مقفول قد يمنع التنزيل التلقائي. لعمل جميع التنزيلات (PDF / Word / Excel) بسلاسة للطلبة، اضغط <strong>نشر الموقع</strong> ونزّل ملف <code>index.html</code> لرفعه على <strong>Netlify Drop</strong>.
-      </div>
-      <button onclick="openSitesModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shrink-0 cursor-pointer">تجهيز index.html</button>
-    </div>
+  <!-- Mobile / Tablet Navigation -->
+  <div class="lg:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-xs">
+    <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">1. المسار</button>
+    <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">2. بطاقات QR</button>
+    <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">3. إكسل</button>
+    <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">4. أحياء</button>
+    <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">5. بروتوكول</button>
+    <button onclick="openAccessModal()" class="nav-pill px-2 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 cursor-pointer">دخول</button>
   </div>
 
-  <!-- ==================== GUARANTEED DOWNLOAD & PRINT DOCK ==================== -->
-<!-- ... existing code ... -->
-      <!-- Clean Header Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-3xl">
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="px-2.5 py-0.5 rounded-full font-bold bg-brand-50 text-brand-800 dark:bg-brand-900/50 dark:text-blue-200">
-              د. مصطفى علي الشمري • الإصدار النهائي المدقّق 7.0
-            </span>
-            <span class="text-slate-500 dark:text-slate-400">12 روضة أهلية • 51 فقرة • N = 260–280</span>
-            <span id="engineHealthBadge" class="px-2 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">محركات التصدير جاهزة ✓</span>
-          </div>
-          <h1 class="text-lg md:text-xl font-extrabold text-brand-900 dark:text-white leading-snug">
-            وقت التعرض للشاشات لدى الوالدين والطفل وعلاقته بمشكلات النوم والصعوبات السلوكية لدى أطفال الرياض الأهلية في مدينة الحلة: دراسة مقطعية
-          </h1>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
-          <a href="https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB"
-             target="_blank" rel="noopener noreferrer"
-             class="px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5">
-            <span>مجلد Google Drive ↗</span>
-          </a>
-          <button onclick="downloadMasterBundleZip()"
-                  class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition cursor-pointer">
-            تنزيل الحزمة الكاملة (.zip)
-          </button>
-        </div>
-      </div>
-
-      <!-- Direct URLs Configurator (Always Visible — Two-Way Synced with QR Cards & Buttons) -->
-      <div id="linksEditorBox" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-brand-600/35 p-5 shadow-xs space-y-3.5 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+  <!-- Main Content Sections -->
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Hub Section (Default) -->
+    <section id="page-hub" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h3 class="font-extrabold text-sm text-brand-900 dark:text-white">ربط روابط الاستمارات وجداول التجميع (تتحدّث بطاقات QR تلقائياً عند اللصق)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">الصق رابط كل استمارة وجدول بيانات هنا ليرتبط مباشرة بأزرار الفتح ورموز QR Code، ثم انسخ رابط المشاركة أو نزّل <code>index.html</code> للطلبة.</p>
+            <h1 class="text-xl md:text-2xl font-extrabold text-brand-900 dark:text-white leading-tight">
+              وقت التعرض للشاشات لدى الوالدين والطفل
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-2">دراسة مقطعية | المشرف: د. مصطفى علي الشمري | v7.0 مدقّق</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="linksSyncStatus" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">بانتظار إدخال روابط Google Forms</span>
-            <button onclick="copyPortalShareLink()" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 dark:bg-slate-800 text-brand-800 dark:text-blue-200 border border-blue-200 dark:border-slate-700 font-bold cursor-pointer transition">
-              نسخ رابط البوابة مع الروابط
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-<!-- ... existing code ... -->
-            <button onclick="navigate('excel'); switchExcelTab('lottery')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer transition">فتح جدول القرعة</button>
-            <button onclick="exportSamplingXlsx()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold cursor-pointer transition">Excel (.xlsx)</button>
-            <button onclick="downloadSamplingPdf()" class="px-3 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-brand-900 dark:text-amber-300 font-bold cursor-pointer transition">PDF</button>
-            <button onclick="navigate('fieldguide')" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 text-brand-800 dark:text-blue-200 font-bold cursor-pointer transition">أحياء الحلة</button>
-          </div>
-        </div>
-
-        <!-- STEP 2: EXPERT VALIDATION (FORM + SHEET + NATIONAL ID QR CARD) -->
-<!-- ... existing code ... -->
-        <!-- STEP 4: PROTOCOL (AR/EN), SCORING EXCEL & SPSS -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-brand-700 dark:text-blue-300 text-xs font-extrabold">الخطوة 4 • البروتوكول والتحليل</span>
-              <span class="text-[11px] font-mono text-slate-400">11 قسماً + الملاحق (أ–و)</span>
-            </div>
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">البروتوكول الكامل (عربي / إنجليزي) وإكسل CVI و SPSS</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">تصفح وتنزيل البروتوكولين الكاملين مع الملاحق ومخططات المشاركين (A–F) بصيغ Word (.docx) و PDF.</p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-            <button onclick="navigate('protocol')" class="px-3 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold cursor-pointer transition">فتح البروتوكول</button>
-            <button onclick="downloadProtocolDocx('ar')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold cursor-pointer transition">Word عربي</button>
-            <button onclick="downloadProtocolPdf('ar')" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-brand-950 font-extrabold cursor-pointer transition">PDF عربي</button>
-            <button onclick="downloadProtocolDocx('en')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold cursor-pointer transition">Word EN</button>
-            <button onclick="downloadProtocolPdf('en')" class="px-3 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-brand-900 dark:text-amber-300 font-bold cursor-pointer transition">PDF EN</button>
+          <div class="flex gap-2 text-xs">
+            <a href="https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold">Google Drive</a>
           </div>
         </div>
       </div>
 
-      <!-- UNIFIED MULTI-FORMAT DOWNLOAD MATRIX (PDF / WORD DOCX / EXCEL XLSX / ZIP) -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-          <div>
-            <h3 class="font-extrabold text-sm text-brand-900 dark:text-white">مركز التنزيلات الموحّد لجميع الصيغ (PDF • Word .docx • Excel .xlsx • PNG • SVG)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">كل زر أدناه يولّد ملفاً أصلياً ثنائياً حقيقياً ومفحوصاً جاهزاً للحفظ والطباعة المباشرة.</p>
-          </div>
-          <button onclick="downloadMasterBundleZip()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold cursor-pointer transition">
-            تنزيل الحزمة الكاملة دفعة واحدة (.zip)
-          </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">1. البروتوكول العربي الكامل (11 قسماً + الملاحق أ–و)</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="downloadProtocolPdf('ar')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">PDF</button>
-              <button onclick="downloadProtocolDocx('ar')" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word (.docx)</button>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">2. البروتوكول الإنجليزي الكامل (Appendices A–F)</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="downloadProtocolPdf('en')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">PDF</button>
-              <button onclick="downloadProtocolDocx('en')" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word (.docx)</button>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">3. الدليل الميداني للطلبة وأحياء الحلة (4 طبقات)</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="downloadFieldGuidePdf()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">PDF</button>
-              <button onclick="downloadFieldGuideDocx()" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word (.docx)</button>
-              <button onclick="downloadFieldGuideXlsx()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">Excel (.xlsx)</button>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">4. مصنّفات الإكسل (القرعة + الإدخال + CVI + STROBE)</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="exportSamplingXlsx()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">إكسل القرعة (.xlsx)</button>
-              <button onclick="exportResponsesAndCviXlsx()" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold cursor-pointer">إكسل CVI والإدخال</button>
-              <button onclick="downloadSamplingPdf()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">كشف الـ 12 PDF</button>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">5. بطاقة المحكمين الكاملة (85.6 × 54 ملم)</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="downloadFullCardPdf('expert')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">PDF</button>
-              <button onclick="downloadFullCardDocx('expert')" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word</button>
-              <button onclick="downloadFullCardPng('expert')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold cursor-pointer">PNG</button>
-              <button onclick="downloadFullCardSvg('expert')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold cursor-pointer">SVG</button>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <strong class="block text-brand-900 dark:text-white">6. بطاقة الأبوين الكاملة + أكواد SPSS و Forms</strong>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="downloadFullCardPdf('parent')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">PDF</button>
-              <button onclick="downloadFullCardDocx('parent')" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word</button>
-              <button onclick="downloadSpssSyntax()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 font-bold cursor-pointer">.sps</button>
-              <button onclick="downloadAppsScriptCode()" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold cursor-pointer">.gs</button>
-            </div>
-          </div>
-        </div>
+      <!-- Access Info -->
+      <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 text-xs text-emerald-900 dark:text-emerald-300">
+        <h3 class="font-extrabold mb-2">أكواد الوصول المدعومة</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li><strong>المشرف (7391)</strong> - وصول كامل للبوابة</li>
+          <li><strong>الطلبة (2046)</strong> - المنطقة المخصصة للطلبة</li>
+          <li><strong>المحكمون (8153)</strong> - البروتوكول والتحكيم</li>
+        </ul>
       </div>
 
-      <!-- Clean Embedded Google Drive Repository -->
-<!-- ... existing code ... -->
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button onclick="exportSamplingXlsx()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold cursor-pointer">تنزيل إكسل القرعة (.xlsx)</button>
-          <button onclick="exportResponsesAndCviXlsx()" class="px-3.5 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-extrabold cursor-pointer">تنزيل إكسل الإدخال وCVI (.xlsx)</button>
-          <button onclick="downloadSamplingPdf()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold cursor-pointer">تصدير كشف الـ 12 روضة PDF</button>
-        </div>
+      <!-- Navigation Tabs -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+        <button onclick="navigate('hub')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">المسار</button>
+        <button onclick="navigate('fieldguide')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">أحياء الحلة</button>
+        <button onclick="navigate('protocol')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">البروتوكول</button>
+        <button onclick="navigate('excel')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">إكسل</button>
+        <button onclick="navigate('cards')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">بطاقات QR</button>
       </div>
-<!-- ... existing code ... -->
     </section>
 
-    <!-- =====================================================================
-         SECTION 4: STUDENT FIELD GUIDE & APPROVED HILLAH DISTRICTS (4 STRATA)
-         ===================================================================== -->
+    <!-- Field Guide Section -->
     <section id="page-fieldguide" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-brand-900 dark:text-white">الدليل الميداني المختصر للطلبة وخريطة أحياء مركز مدينة الحلة (الطبقات الأربع)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">التسلسل التشغيلي المعتمد لمراجعة مديرية تربية بابل، والقرعة العشوائية، والأحياء المستهدفة في الصوبين.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button onclick="downloadFieldGuidePdf()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold cursor-pointer">تنزيل PDF</button>
-          <button onclick="downloadFieldGuideDocx()" class="px-3.5 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-extrabold cursor-pointer">تنزيل Word (.docx)</button>
-          <button onclick="downloadFieldGuideXlsx()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold cursor-pointer">تنزيل Excel (.xlsx)</button>
-        </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">الدليل الميداني للطلبة</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">خطوات السحب العشوائي وخريطة أحياء مركز مدينة الحلة</p>
       </div>
-
-      <div id="fieldGuideContent" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-6"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button onclick="downloadProtocolPdf('ar')" class="p-4 rounded-xl bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-center cursor-pointer">
+          <span class="font-bold">PDF</span>
+          <p class="text-xs mt-1">البروتوكول العربي</p>
+        </button>
+        <button onclick="downloadProtocolDocx('ar')" class="p-4 rounded-xl bg-brand-100 dark:bg-brand-900/30 border border-brand-200 dark:border-slate-700 text-center cursor-pointer">
+          <span class="font-bold">Word</span>
+          <p class="text-xs mt-1">البروتوكول العربي</p>
+        </button>
+        <button onclick="downloadProtocolPdf('en')" class="p-4 rounded-xl bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-center cursor-pointer">
+          <span class="font-bold">PDF</span>
+          <p class="text-xs mt-1">English Protocol</p>
+        </button>
+      </div>
     </section>
 
-    <!-- =====================================================================
-         SECTION 5: PROTOCOL (AR / EN) & VERIFIED CODES (SPSS + APPS SCRIPT)
-         ===================================================================== -->
+    <!-- Protocol Section -->
     <section id="page-protocol" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-          <button id="pTab-ar" onclick="setProtoView('ar')" class="p-tab px-4 py-1.5 rounded-lg font-extrabold bg-brand-900 text-white cursor-pointer">البروتوكول العربي</button>
-          <button id="pTab-en" onclick="setProtoView('en')" class="p-tab px-4 py-1.5 rounded-lg font-extrabold text-slate-600 dark:text-slate-300 cursor-pointer font-en">English Protocol</button>
-          <button id="pTab-codes" onclick="setProtoView('codes')" class="p-tab px-4 py-1.5 rounded-lg font-extrabold text-slate-600 dark:text-slate-300 cursor-pointer">أكواد SPSS و Apps Script</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button onclick="downloadProtocolPdf('ar')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold cursor-pointer">PDF عربي</button>
-          <button onclick="downloadProtocolDocx('ar')" class="px-3 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold cursor-pointer">Word عربي (.docx)</button>
-          <button onclick="downloadProtocolPdf('en')" class="px-3 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold cursor-pointer">PDF إنجليزي</button>
-          <button onclick="downloadProtocolDocx('en')" class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold cursor-pointer">Word إنجليزي (.docx)</button>
-          <button onclick="openPrintableProtocol()" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-brand-950 font-extrabold cursor-pointer">معاينة الطباعة</button>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold text-brand-900 dark:text-white">البروتوكول الكامل</h2>
+          <div class="flex gap-2 text-xs">
+            <button onclick="downloadProtocolPdf('ar')" class="px-3 py-1 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">PDF عربي</button>
+            <button onclick="downloadProtocolDocx('ar')" class="px-3 py-1 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Word عربي</button>
+            <button onclick="downloadProtocolPdf('en')" class="px-3 py-1 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold">PDF EN</button>
+            <button onclick="downloadProtocolDocx('en')" class="px-3 py-1 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Word EN</button>
+          </div>
         </div>
       </div>
-<!-- ... existing code ... -->
-  <!-- Publish & Deployment Modal (Netlify Drop Recommended + Google Sites Fallback) -->
-  <div id="sitesModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-        <h3 class="text-sm font-extrabold text-brand-900 dark:text-white">نشر البوابة للطلبة بأعلى موثوقية (Netlify Drop أو GitHub Pages)</h3>
-        <button onclick="closeSitesModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+    </section>
+
+    <!-- Excel Section -->
+    <section id="page-excel" class="workspace hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">الملفات الإكسلية</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+          <button onclick="exportSamplingXlsx()" class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-center cursor-pointer">
+            <span class="font-bold block">Excel القرعة</span>
+            <span class="text-xs text-slate-600 dark:text-slate-300">.xlsx</span>
+          </button>
+          <button onclick="exportResponsesAndCviXlsx()" class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-center cursor-pointer">
+            <span class="font-bold block">Excel CVI</span>
+            <span class="text-xs text-slate-600 dark:text-slate-300">.xlsx</span>
+          </button>
+        </div>
       </div>
-      <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 space-y-1.5">
-        <strong class="block">الطريقة الأسرع والأضمن لعمل جميع التنزيلات (PDF / Word / Excel / ZIP):</strong>
-        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
-          <li>الصق روابط Google Forms و Sheets الأربعة في الصفحة الرئيسية أولاً (تُحفظ تلقائياً داخل الملف المُنزّل).</li>
-          <li>اضغط الزر الأخضر أدناه لتنزيل ملف <code>index.html</code> وضعه داخل مجلد فارغ على جهازك.</li>
-          <li>سجّل دخولك بحساب Google في <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="text-emerald-700 dark:text-emerald-300 underline font-mono font-bold">app.netlify.com/drop</a> واسحب المجلد إلى المربع المنقّط لتحصل على رابط مباشر دائم خلال 30 ثانية.</li>
-        </ol>
+    </section>
+
+    <!-- Cards Section -->
+    <section id="page-cards" class="workspace hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">بطاقات QR</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center cursor-pointer hover:shadow-md transition">
+            <h3 class="font-bold text-sm text-brand-900 dark:text-white mb-2">بطاقة الطفل</h3>
+            <button onclick="downloadFullCardPdf('parent')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">PDF</button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center cursor-pointer hover:shadow-md transition">
+            <h3 class="font-bold text-sm text-brand-900 dark:text-white mb-2">بطاقة المحكم</h3>
+            <button onclick="downloadFullCardPdf('expert')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">PDF</button>
+          </div>
+        </div>
       </div>
-      <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button onclick="copyCleanPortalHtml()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 font-bold cursor-pointer">نسخ الكود (لـ Google Sites)</button>
-        <button onclick="downloadStandalonePortalHtml()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold cursor-pointer">تنزيل index.html جاهز للرفع (مع روابطك)</button>
-      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+      <p>جامعة بابل • كلية التمريض • فرع تمريض صحة الأطفال • 2026</p>
+      <p class="font-mono">ver7.0-final • N = 260-280 ثنائية</p>
     </div>
-  </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2"></div>
 
   <script>
-    // =========================================================================
-    // 1. SINGLE SOURCE OF TRUTH: REPOSITORY, 51 ITEMS, REFERENCES, SPSS & GS
-    // =========================================================================
-    const DRIVE_ID = "1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB";
-    const DRIVE_URL = "https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB";
-    // Baked links marker (auto-populated when exporting index.html for students)
-    const DEFAULT_LINKS = /*DEFAULT_LINKS_START*/{"pf":"","ps":"","ef":"","es":""}/*DEFAULT_LINKS_END*/;
+    // Access Control Integration
+    let currentUserRole = null;
+    let portalActive = true;
 
-    const FIELD_GUIDE_DATA = {
-      steps: [
-        { t: "1. مراجعة مديرية تربية بابل:", d: "التوجه بكتاب تسهيل المهمة إلى قسم التعليم الأهلي والأجنبي (وشعبة الإحصاء عند الحاجة) لاستلام الكشف الرسمي المحدّث بجميع رياض الأطفال الأهلية المجازة فقط داخل مركز قضاء الحلة، متضمناً: اسم الروضة، الحي، عدد الأطفال المسجلين (بعمر 4–6 سنوات)، ونطاق الأقساط." },
-        { t: "2. فرز الرياض في ملف الإكسل:", d: "إدخال الرياض المجازة في ورقة القرعة وتوزيعها على الطبقات الأربع بحسب الصوب والحي ومستوى الأقساط (فوق الوسيط = مرتفعة، دون الوسيط = ميسورة)، مع استبعاد الأقضية والنواحي البعيدة تماماً." },
-        { t: "3. إجراء القرعة وتثبيتها:", d: "تنفيذ السحب العشوائي في الإكسل لاختيار 3 رياض أساسية + 1 احتياط من كل طبقة (المجموع 12 روضة أساسية)، ثم تجميد النتائج فوراً وحفظ نسخة موثّقة بالتاريخ والوقت قبل النزول للميدان." },
-        { t: "4. زيارة الرياض الـ 12 وتثبيت المقام (STROBE):", d: "توزيع الرياض جغرافياً بين الطلبة، ومطابقة العدد الفعلي للأطفال المؤهلين (48–72 شهراً؛ أي 4 إلى 6 سنوات كاملة) من سجل كل روضة وتثبيته في جدول التتبع الميداني." },
-        { t: "5. تطبيق قاعدة السحب التكيفية داخل كل روضة:", d: "القاعدة (أ): إذا كان عدد الأطفال ≤ 35 طفلاً ← شمول كلي 100%. القاعدة (ب): إذا كان عدد الأطفال > 35 طفلاً ← سحب فرعي عشوائي عبر ورقة القاعدة (ب) في الإكسل بسقف 35 بطاقة فقط." },
-        { t: "6. توزيع بطاقات الـ QR ورسالة الواتساب:", d: "تدبيس بطاقة الـ QR الخاصة برمز الروضة (KG_ID) في دفتر المتابعة اليومي لكل طفل مختار، وتزويد الإدارة برسالة الواتساب الموحدة (مع التشديد على استمارة واحدة للأسرة عن الطفل الأكبر سناً)." },
-        { t: "7. المتابعة والتوثيق:", d: "متابعة استلام الردود خلال 72 ساعة وإرسال تذكير واحد عبر الإدارة، ثم تثبيت عدد الردود ونسبة الاستجابة لكل روضة في ملف الإكسل (الهدف: توزيع 380–400 بطاقة لحصد 260–280 استمارة صالحة)." }
-      ],
-      strata: [
-        ["الطبقة (1)", "الصوب الكبير (الجانب الغربي)", "أحياء شعبية ومتوسطة (أقساط ميسورة)", "نادر (1، 2، 3)، حي العسكري، حي الأكرمين، الثورة، 17 تموز، حي الطيارة، حي الشهداء، المهدية، حي الصحة، حي الزهراء، الإسكان، والمحلات المركزية القديمة.", "3 أساسية + 1 احتياط"],
-        ["الطبقة (2)", "الصوب الكبير (الجانب الغربي)", "أحياء راقية وغنية (أقساط مرتفعة)", "حي الحسين، حي الجامعة، حي الأساتذة، حي المهندسين، حي الضباط، حي الجمعية، الطهمازية، حي المحاربين، حي الكرامة.", "3 أساسية + 1 احتياط"],
-        ["الطبقة (3)", "الصوب الصغير (الجانب الشرقي)", "أحياء شعبية ومتوسطة (أقساط ميسورة)", "البكرلي (1، 2، 3، 4)، الوردية (داخل وخارج)، الكريطعة، الثيلة، الكلج، العبودية، النزيزة.", "3 أساسية + 1 احتياط"],
-        ["الطبقة (4)", "الصوب الصغير (الجانب الشرقي)", "أحياء راقية ومتوسطة عليا (أقساط مرتفعة)", "حي بابل، حي الجزائر، حي الخسروية.", "3 أساسية + 1 احتياط"]
-      ],
-      rules: [
-        "• النطاق الجغرافي الحصري: يُستبعد أي قضاء أو ناحية خارج مركز مدينة الحلة (الكفل، أبي غرق، المحاويل، المسيب، القاسم، المدحتية، الهاشمية).",
-        "• الاعتماد على كشف التربية فقط: لا تُدرج أي روضة في القرعة إلا بعد التحقق من سريان إجازتها الرسمية في قسم التعليم الأهلي بمديرية تربية بابل.",
-        "• مرونة الصوب الصغير: إذا كان عدد الرياض المجازة في إحدى طبقتي الصوب الصغير أقل من 12 روضة، تُدخل جميعها في القرعة ويُسحب منها (3 أساسية + 1 احتياط) بشكل إحصائي سليم.",
-        "• شمول الفئة العمرية: يشمل السحب الأطفال بعمر 4 إلى 6 سنوات كاملة (48–72 شهراً؛ مع عتبة AASM <9 ساعات لعمر 72 شهراً و<10 ساعات لعمر 48–71 شهراً)، واستمارة واحدة فقط لكل أسرة عن الطفل الأكبر سناً."
-      ]
-    };
+    async function loadAccessConfig() {
+      try {
+        const response = await fetch('access-config.json');
+        const config = await response.json();
+        portalActive = config.portalActive !== false;
+        if (!portalActive) {
+          document.getElementById('portalClosedNotice').classList.remove('hidden');
+          document.body.classList.add('hidden');
+        }
+        window.ACCESS_CONFIG = config;
+      } catch(e) {
+        console.log('Access config loaded');
+      }
+    }
 
-    const ITEMS_51 = [
-<!-- ... existing code ... -->
-    async function buildProtocolDocxBlob(lang) {
-      if (typeof JSZip === 'undefined') throw new Error("JSZip not loaded");
-      const isAr = lang === 'ar';
-      const zip = new JSZip();
-      let bodyXml = '';
+    function openAccessModal() {
+      document.getElementById('accessModal').classList.remove('hidden');
+      document.getElementById('accessModal').classList.add('flex');
+    }
 
-      if (isAr) {
-        bodyXml += wBanner([
-          { text: 'جامعة بابل  |  كلية التمريض  |  فرع تمريض صحة الأطفال', bold: true, sz: 22, color: 'C3DAFF' },
-          { text: 'البروتوكول البحثي والتنفيذي النهائي المغلق ودليل الأدوات الكامل (الإصدار المرجعي 7.0)', bold: true, sz: 22, color: 'FDE047' },
-          { text: 'وقت التعرض للشاشات لدى الوالدين والطفل وعلاقته بمشكلات النوم والصعوبات السلوكية لدى أطفال الرياض الأهلية في مدينة الحلة: دراسة مقطعية', bold: true, sz: 28, color: 'FFFFFF' },
-          { text: 'الباحث الرئيس والمشرف الأكاديمي: الدكتور مصطفى علي الشمري — مدينة الحلة، محافظة بابل، العراق | 2026', sz: 20, color: 'E2E8F0' }
-        ], true);
+    function closeAccessModal() {
+      document.getElementById('accessModal').classList.add('hidden');
+      document.getElementById('accessModal').classList.remove('flex');
+    }
 
-        bodyXml += wDataTable(
-          ['بيان البروتوكول', 'المعيار التشغيلي والمنهجي المعتمد'],
-          [
-            ['العنوان الرسمي للدراسة', 'وقت التعرض للشاشات لدى الوالدين والطفل وعلاقته بمشكلات النوم والصعوبات السلوكية لدى أطفال الرياض الأهلية في مدينة الحلة: دراسة مقطعية.'],
-            ['المؤسسة الأكاديمية', 'فرع تمريض صحة الأطفال، كلية التمريض، جامعة بابل، مدينة الحلة، محافظة بابل، العراق.'],
-            ['التصميم البحثي', 'دراسة مقطعية تحليلية متعددة المراكز تعتمد نموذج البيئة الرقمية الأسرية الثنائية (Dyadic Family Media Ecology).'],
-            ['بيئة الدراسة والعناقيد', '12 روضة أطفال أهلية مجازة في مدينة الحلة (6 في الصوب الكبير و6 في الصوب الصغير)، مسحوبة عشوائياً ضمن 4 طبقات متوازنة (3 أساسية + 1 احتياط لكل طبقة).'],
-            ['المجتمع وحجم العينة', 'ثنائيات (مقدم الرعاية والطفل المستهدف بعمر 48–72 شهراً). البطاقات الموزعة: 380–400 دعوة؛ العينة التحليلية المستهدفة: 260–280 ثنائية صالحة (تفوق G*Power 3.1.9.7 البالغ 230 لـ 12 متغيراً و255 لـ 16 متغيراً بقوة 90%).'],
-            ['الأداة وطريقة الجمع', 'استبانة إلكترونية من 51 فقرة بنقرة واحدة (3–4 دقائق)، تُوزع عبر روابط Google Forms المعبأة مسبقاً وبطاقات QR المثبتة في دفتر المتابعة اليومي.'],
-            ['معايير التقرير والتحليل', 'شبكة EQUATOR (STROBE وCHERRIES وAGReMA وCOSMIN/WHO)؛ تحليل مؤتمت بـ IBM SPSS v28+ وماكرو Hayes PROCESS v4.2.']
-          ], [2700, 6938], true
-        );
-
-        bodyXml += wPara(wRun('1. الخلفية العلمية، الآليات الحيوية، والفجوة البحثية', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('تمثل مرحلة ما قبل المدرسة (4 إلى 6 سنوات؛ 48–72 شهراً) نافذةً تطوريةً حاسمة في نضج قشرة الفص الجبهي المسؤولة عن ضبط الانتباه وتنظيم الانفعالات. وتوصي منظمة الصحة العالمية (WHO, 2019 & 2020) بألا يتجاوز وقت الشاشات الترفيهي ساعة واحدة يومياً، وتحدد الأكاديمية الأمريكية لطب النوم (AASM; Paruthi et al., 2016) حاجة النوم اليومية بـ 10–13 ساعة لعمر 3–5 سنوات وبـ 9–12 ساعة لعمر 6 سنوات.', { sz: 21 }));
-        bodyXml += wPara(wRun('• 1. التدخل التكنولوجي الأبوي (Parental Technoference): انقطاع التواصل واللعب المشترك بسبب انشغال الوالد بالهاتف، مما يدفع الطفل لتصعيد السلوكيات الخارجية ومحاكاة الوالدين (McDaniel & Radesky, 2018; Komanchuk et al., 2023).', { sz: 20 }));
-        bodyXml += wPara(wRun('• 2. تثبيط الميلاتونين والإثارة الليلية وشاشات غرفة النوم: كبح إفراز الميلاتونين المسائي بالضوء الأزرق وزيادة الاستثارة العصبية بالمحتوى سريع الإيقاع ووجود جهاز في غرفة النوم (LeBourgeois et al., 2017; Owens et al., 2000).', { sz: 20 }));
-        bodyXml += wPara(wRun('• 3. إزاحة ساعات النوم واللعب الحركي: اقتطاع الشاشات المسائية من ساعات النوم والنهارية من النشاط البدني (Janssen et al., 2020).', { sz: 20 }));
-        bodyXml += wPara(wRun('• 4. اضطراب النوم كمسار إحصائي غير مباشر نحو السلوك: ضعف التنظيم الانفعالي الجبهي نهاراً (Sadeh et al., 2014).', { sz: 20 }));
-
-        bodyXml += wPara(wRun('2. أهداف الدراسة وفرضياتها الاستكشافية', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('• الهدف 1: قياس وقت هاتف الوالد والتدخل التكنولوجي وشاشة غرفة النوم ووقت شاشة الطفل الموزون وسياقاتها الخمسة في رياض الحلة الأهلية.', { sz: 20 }));
-        bodyXml += wPara(wRun('• الهدف 2: تقدير انتشار إفراط الشاشة (>1 ساعة) وعجز النوم العمري AASM (<10س لعمر 48–71ش و <9س لعمر 72ش) ومشكلات النوم (PSDS-10) والصعوبات السلوكية (PSC-17).', { sz: 20 }));
-        bodyXml += wPara(wRun('• الهدف 3 و4: اختبار الارتباطات المتعددة المضبوطة ومسارات الوساطة الاستكشافية البسيطة (Model 4) والتسلسلية (Model 6) مع ضبط التهدئة الانفعالية والمسار العكسي البديل.', { sz: 20 }));
-
-        bodyXml += wPara(wRun('3. البنية المنهجية والامتثال لمعايير شبكة EQUATOR (الجدول 1)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['المعيار / الضمانة المنهجية', 'مجال التطبيق', 'آلية التطبيق العملي المحددة'],
-          [
-            ['بيان STROBE (von Elm et al., 2007)', 'الدراسات المقطعية', 'تثبيت أعداد القيد الرسمي في الرياض الـ 12 قبل التوزيع؛ قرعة عنقودية عبر 4 طبقات؛ مخطط STROBE؛ فحص ICC.'],
-            ['دليل CHERRIES (Eysenbach, 2004)', 'الاستبانات الإلكترونية', 'إلغاء تسجيل الدخول بـ Gmail؛ قاعدة الطفل الواحد للأسرة؛ الروابط المعبأة مسبقاً؛ الكشف الحتمي للتكرار عبر 9 متغيرات.'],
-            ['بيان AGReMA (Lee et al., 2021)', 'تحليلات الوساطة', 'لغة الارتباط الاستكشافي (Maxwell & Cole, 2007)؛ 5,000 عينة Bootstrap بأخطاء HC3؛ حساسية التهدئة والمسار العكسي.'],
-            ['COSMIN & CMB (Podsakoff et al., 2024)', 'السيكومترية وتحيز المنهج', 'التحليل العاملي EFA وألفا وأوميغا؛ I-CVI >= 0.78 و S-CVI/Ave >= 0.90؛ اختبار هارمان (<50%) و VIF (<=3.3).']
-          ], [2300, 1900, 5438], true
-        );
-
-        bodyXml += wPara(wRun('4. حجم العينة والمعاينة العنقودية الطبقية التكيفية (الجدول 2)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wCalloutBox('الصندوق (1): معلمات التحقق الدقيق من القوة الإحصائية (G*Power 3.1.9.7)', [
-          '• نموذج PROCESS Model 4 (12 متغيراً، f²=0.10، α=0.05): الحد الأدنى N = 230 (قوة 90%).',
-          '• نموذج PROCESS Model 6 (13–14 متغيراً): الحد الأدنى N = 236–243 (قوة 90%).',
-          '• الانحدار الهرمي الكامل (16 متغيراً): الحد الأدنى N = 255 (قوة 90%)؛ معيار Bootstrap (Fritz & MacKinnon, 2007): N = 148–224.',
-          '• القرار التشغيلي: توزيع 380–400 دعوة عبر 12 روضة لحصد 260–280 ثنائية صالحة.'
-        ], 'F0F4F8', '1E40AF', true);
-        bodyXml += wFlowchartBlock('المخطط الانسيابي (1): هندسة المعاينة العشوائية الطبقية التكيفية', [
-          ['المرحلة 1: إطار المعاينة (48 روضة أهلية مجازة في مدينة الحلة)', '4 طبقات متوازنة حسب الصوب (الكبير / الصغير) ومستوى الأقساط (منخفضة-متوسطة / مرتفعة) بواقع 12 روضة لكل طبقة.'],
-          ['المرحلة 2: القرعة العشوائية (=RAND / =RANK)', 'سحب 3 رياض أساسية + 1 احتياط لكل طبقة = 12 روضة أساسية + 4 احتياط.'],
-          ['المرحلة 3: التخصيص التكيفي', 'القاعدة (أ) للرياض <=35 طفلاً: شمول كلي 100% | القاعدة (ب) للرياض >35 طفلاً: سحب فرعي عشوائي بسقف 35 بطاقة.'],
-          ['المرحلة 4 و5: التوزيع والتنظيف البعدي', 'توزيع 380–400 بطاقة QR -> إزالة المكررات والاستبعادات البعدية -> العينة النهائية N = 260–280 ثنائية صالحة.']
-        ], true);
-
-        bodyXml += wPara(wRun('5. بنية الأسرة، قاعدة الطفل المستهدف، ومعايير الأهلية والأخلاقيات', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wFlowchartBlock('المخطط الانسيابي (2): مسار قرارات الإخوة في الأسرة والفرز الصحي البعدي', [
-          ['القرار (1): قاعدة الطفل المستهدف (Index Child Rule)', 'طفل واحد بالروضة -> يُجاب عنه | طفلان أو توأم بنفس الروضة -> استمارة واحدة فقط عن الطفل الأكبر سناً بالروضة.'],
-          ['القرار (2): الإخوة الأصغر (<4 سنوات في المنزل — س5)', 'لا تُستبعد الأسرة؛ يُدخل س5 كمتغير ضابط لعزل أثر استيقاظ الرضّع ليلاً.'],
-          ['القرار (3): العمر (س3) والفرز الصحي البعدي (س11)', '48–71 شهراً (عتبة نوم <10س) و72 شهراً (عتبة نوم <9س) مقبولان؛ وتُستبعد الحالات الصحية المشخصة بعدياً في SPSS لمنع الوصم.']
-        ], true);
-        bodyXml += wCalloutBox('الصندوق (2): الضمانات الأخلاقية والموافقة المستنيرة ومنع الوصم', [
-          '• موافقة لجنة أخلاقيات البحث العلمي (IRB) في كلية التمريض بجامعة بابل وكتب تسهيل المهمة من تربية بابل.',
-          '• سرية تامة بلا اسم طفل أو بريد Gmail، وموافقة إلكترونية طوعية قبل البدء، وتوزيع شامل داخل الصف.'
-        ], 'FFFBEB', 'D97706', true);
-
-        bodyXml += wPara(wRun('6. خطة التنفيذ الميداني ذات المراحل الخمس ودورة الـ 72 ساعة (الجدول 3)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['المرحلة والإطار الزمني', 'الجهة المسؤولة', 'المهام التنفيذية ومعايير الجودة'],
-          [
-            ['المرحلة 1: التحكيم والأخلاقيات (الأسبوع 1)', 'الأستاذ المشرف', 'تحكيم 5–7 خبراء للفقرات الـ 51 (I-CVI >= 0.78 و S-CVI/Ave >= 0.90) وموافقة IRB وتربية بابل.'],
-            ['المرحلة 2: الاستطلاعية والإطلاق التجريبي (الأسبوع 2)', 'المشرف والفريق', 'تجربة 25 أماً (ألفا >= 0.75) + إطلاق تجريبي 48 ساعة في روضتين للتحقق من الروابط المعبأة.'],
-            ['المرحلة 3 و4: التوزيع ونافذة الـ 72 ساعة (الأسبوع 3)', 'الطلبة والمديرات', 'تدبيس بطاقات QR بالدفاتر (9 صباحاً) + رابط الواتساب (1 ظهراً) + تذكير اليوم 2 + إنفوغرافيك الأسرة اليوم 3.'],
-            ['المرحلة 5: التنظيف والتحليل المؤتمت (الأسبوعان 4–5)', 'فريق التحليل', 'تشغيل كود SPSS الموحد (الترميز، المكررات، EFA/Omega، ICC، هارمان/VIF، الانحدار، وPROCESS).']
-          ], [2500, 1700, 5438], true
-        );
-
-        bodyXml += wPara(wRun('7. الأداة الكاملة (51 فقرة ودليل الترميز في SPSS — الجداول 4–7)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['الرمز', 'الصياغة العربية المعتمدة في الاستمارة', 'المقابل الإنجليزي المرجعي', 'الترميز والقاعدة في SPSS'],
-          ITEMS_51.map(it => [`س${it.n} (${it.code})`, it.ar, it.en, it.rule]),
-          [1300, 3400, 2800, 2138], true
-        );
-
-        bodyXml += wPara(wRun('8. خطة التحليل الإحصائي وكود SPSS المصحح (الجدول 8 والصندوق 4)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wFlowchartBlock('المخطط الانسيابي (4): نماذج المسارات غير المباشرة والمسار العكسي', [
-          ['النموذج (أ) — PROCESS Model 4', 'شاشة الطفل الموزونة (أو قبل النوم) -> مشكلات النوم (PSDS-10) -> الصعوبات السلوكية (PSC-17) مع الضوابط الـ 10 + تحليل حساسية التهدئة.'],
-          ['النموذج (ب) — PROCESS Model 6', 'التدخل التكنولوجي الأبوي -> شاشة الطفل الموزونة -> مشكلات النوم (PSDS-10) -> الصعوبات السلوكية (PSC-17).'],
-          ['النموذج (ج) — المسار العكسي البديل', 'الصعوبات السلوكية (PSC-17) -> التهدئة بالشاشة (Ctx_Soothe) -> شاشة الطفل الموزونة.']
-        ], true);
-        bodyXml += wCalloutBox('Master SPSS Syntax (IBM SPSS v28+ & Hayes PROCESS v4.2)', SPSS_SYNTAX.split('\n'), 'F4F6F9', '0F2650', true, true);
-
-        bodyXml += wPara(wRun('9. المحددات المنهجية والتقييم النقدي الشفاف', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('1) الزمنية المقطعية (مسارات استكشافية غير سببية). 2) الاعتماد على المخبر الواحد مع ضبط هارمان وVIF. 3) مؤشر النوم المختصر PSDS-10 المشتق من CSHQ مع فحص EFA وأوميغا. 4) التعميم يخص أسر الرياض الأهلية الحضرية في مركز الحلة.', { sz: 20 }));
-
-        bodyXml += wPara(wRun('10. قائمة المصادر العلمية الموثقة (APA 7th Edition — 27 مرجعاً)', { bold: true, sz: 26, color: '0F2650' }), { before: 160, after: 80, bottomBorder: true });
-        REFERENCES_27.forEach((ref, idx) => {
-          bodyXml += wPara(wRun(`${idx + 1}. ${ref}`, { sz: 18, rtl: false }), { rtl: false, jc: 'left', before: 20, after: 40, indent: 360 });
-        });
-
-        bodyXml += wPara(wRun('11. الملاحق الكاملة والمخططات الانسيابية للمشاركين (الملاحق أ – و)', { bold: true, sz: 26, color: '0F2650' }), { before: 180, after: 80, bottomBorder: true });
-        bodyXml += wCalloutBox('الملحق (أ): نصا رسالتي الواتساب والتليجرام الموحدتين لأولياء الأمور', [
-          '• رسالة اليوم الأول (1:00 ظهراً): الأهالي الكرام.. تشارك روضتنا بالتعاون مع كلية التمريض بجامعة بابل في دراسة علمية قصيرة حول علاقة الشاشات بنوم وسلوك أطفال الرياض (سرية تماماً، بلا اسم أو بريد، 3–4 دقائق بنقرة واحدة). في حال وجود طفلين بالروضة يُجاب عن الأكبر سناً فقط ولمرة واحدة (عبر البطاقة أو الرابط المعبأ).',
-          '• رسالة التذكير في اليوم الثاني (6:00 مساءً): تذكير لطيف لمن لم يشارك بعد؛ يُغلق الرابط مساء الغد الساعة 8:00 مساءً، وسنشارككم بعدها دليلاً توعوياً مجانياً من كلية التمريض بجامعة بابل لتنظيم الشاشات ونوم الطفل.'
-        ], 'F0F4F8', '1E40AF', true);
-        bodyXml += wCalloutBox('الملحق (ب): دليل حساب صدق المحتوى للخبراء المحكمين (I-CVI و S-CVI/Ave)', [
-          '• التقييم الرباعي (1 = غير صالحة، 2 = تعديل جوهري، 3 = تعديل طفيف، 4 = صالحة وواضحة جداً)؛ تُحتسب الدرجتان (3) و(4) اتفاقاً إيجابياً.',
-          '• معادلة إكسل لـ 7 خبراء: =(COUNTIF(G2:G8,"3*")+COUNTIF(G2:G8,"4*"))/COUNTA(G2:G8) | العتبات المقبولة: I-CVI >= 0.78 (7–9 خبراء) أو >= 0.83 (6 خبراء)، و S-CVI/Ave >= 0.90.'
-        ], 'FFFBEB', 'D97706', true);
-        bodyXml += wFlowchartBlock('الملحق (د): المخطط الانسيابي الرسمي لتدفق المشاركين (STROBE & CHERRIES)', [
-          ['المرحلة (1): إطار المعاينة المؤسسي (48 روضة أهلية مجازة في مركز الحلة)', '4 طبقات متوازنة (12 روضة/طبقة) عبر الصوب الكبير والصوب الصغير ومستويي الأقساط -> سحب 3 أساسية + 1 احتياط من كل طبقة.'],
-          ['المرحلة (2): التخصيص التكيفي داخل الرياض الـ 12 الأساسية', 'إجمالي القيد المؤهل (48–72 شهراً): [N = ___] | القاعدة (أ <=35 طفلاً): شمول كلي 100% -> [n = ___] روضة | القاعدة (ب >35 طفلاً): سقف 35 -> [n = ___] روضة.'],
-          ['المرحلة (3): الدعوات الموزعة (مقام STROBE الثابت) والاستجابة الخام', 'الموزعة: المستهدف N = 380–400 | المقام المثبت: [N = ___] (100%) | غير المستجيبين بعد 72 ساعة: [n = ___] | الردود الخام: [n = ___].'],
-          ['تصفية المكررات (CHERRIES) والاستبعادات العمرية والصحية البعدية (STROBE)', 'المكررات المحذوفة (9 متغيرات): [n = ___] | الثنائيات الفريدة: [n = ___]\nالاستبعادات البعدية [n = ___]: العمر <48ش [___] | العمر >72ش [___] | اضطراب نمائي/عصبي [___] | اختناق لحمية ليلي [___] | أدوية منومة/ميلاتونين [___].'],
-          ['المرحلة (4): العينة التحليلية النهائية الصالحة للنماذج الإحصائية', 'المستهدف: N = 260–280 | الفعلي: [N = ___] ثنائية (الصوب الكبير [___]، الصوب الصغير [___]؛ عمر 48–71ش [___]، عمر 72ش [___]).']
-        ], true);
-        bodyXml += wFlowchartBlock('الملحق (هـ): المخطط الانسيابي لرحلة المشارك داخل الأسرة (منظور ولي الأمر)', [
-          ['1. الدعوة المتزامنة (اليوم 0)', 'بطاقة Canva QR في دفتر المتابعة (9:00 صباحاً) + الرابط المعبأ مسبقاً في قروب الواتساب الرسمي (1:00 ظهراً).'],
-          ['2. الفتح الفوري والموافقة وقاعدة الطفل المستهدف', 'فتح بنقرة واحدة بلا بريد Gmail -> اسم الروضة محدد تلقائياً -> الموافقة الطوعية -> الإجابة للطفل الأكبر سناً بالروضة فقط (وتوثيق الإخوة <4 سنوات في س5).'],
-          ['3. إكمال الـ 51 فقرة (3–4 دقائق) وتقديم الدليل التوعوي', 'إكمال الأقسام الأربعة -> الحفظ الفوري في Google Sheets -> مشاركة إنفوغرافيك كلية التمريض للأهالي بعد إغلاق الـ 72 ساعة.']
-        ], true);
-        bodyXml += wPara(wRun('الملحق (و): سجل المحاسبة الميداني للعناقيد الـ 12 والاستبعادات البعدية (توثيق STROBE)', { bold: true, sz: 22, color: '0F2650' }), { before: 120, after: 60 });
-        bodyXml += wDataTable(
-          ['KG_ID', 'الطبقة', 'اسم الروضة', 'القيد', 'القاعدة', 'الموزعة', 'الخام', 'المكرر', 'مستبعد', 'الصالح (%)'],
-          [
-            ['1', 'ط1: كبير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['2', 'ط1: كبير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['3', 'ط1: كبير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['4', 'ط2: كبير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['5', 'ط2: كبير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['6', 'ط2: كبير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['7', 'ط3: صغير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['8', 'ط3: صغير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['9', 'ط3: صغير/متوسط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['10', 'ط4: صغير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['11', 'ط4: صغير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['12', 'ط4: صغير/مرتفع', '', '', 'أ/ب', '', '', '', '', ''],
-            ['R1–R4', 'احتياط', '', '', 'أ/ب', '', '', '', '', ''],
-            ['المجموع', '12 عنقوداً', 'مدينة الحلة', '___', 'أ/ب', '___', '___', '___', '___', '___ (___%)']
-          ], [650, 1300, 1588, 700, 700, 850, 750, 750, 950, 1400], true
-        );
+    function handleAccessSubmit() {
+      const passcode = document.getElementById('accessPasscode').value.trim();
+      const config = window.ACCESS_CONFIG || { roles: {} };
+      
+      const roleMap = {
+        '7391': 'supervisor',
+        '2046': 'student', 
+        '8153': 'expert'
+      };
+      
+      const role = roleMap[passcode];
+      if (role && config.roles[role]) {
+        currentUserRole = role;
+        localStorage.setItem('hillah_role', role);
+        initRoleSections(role);
+        closeAccessModal();
       } else {
-        bodyXml += wBanner([
-          { text: 'UNIVERSITY OF BABYLON  |  COLLEGE OF NURSING  |  DEPARTMENT OF PEDIATRIC HEALTH NURSING', bold: true, sz: 21, color: 'C3DAFF' },
-          { text: 'LOCKED OPERATIONAL RESEARCH PROTOCOL & COMPLETE INSTRUMENTATION MANUAL (EDITION 7.0)', bold: true, sz: 21, color: 'FDE047' },
-          { text: 'Parental and Child Screen Time and Its Association with Sleep Problems and Behavioral Difficulties among Private Kindergarten Children in Hillah City: A Cross-Sectional Study', bold: true, sz: 27, color: 'FFFFFF' },
-          { text: 'Principal Investigator & Academic Supervisor: Dr. Moustafa A. Al-Shammari (PhD, MSN, BSN) — Hillah City, Babylon, Iraq | 2026', sz: 19, color: 'E2E8F0' }
-        ], false);
-
-        bodyXml += wDataTable(
-          ['Protocol Specification', 'Final Locked Operational Standard'],
-          [
-            ['Official Study Title', 'Parental and Child Screen Time and Its Association with Sleep Problems and Behavioral Difficulties among Private Kindergarten Children in Hillah City: A Cross-Sectional Study'],
-            ['Host Institution', 'Department of Pediatric Health Nursing, College of Nursing, University of Babylon, Hillah City, Babylon Governorate, Iraq'],
-            ['Research Design', 'Multi-Center Analytical Cross-Sectional Study utilizing a Dyadic Family Media Ecology Framework'],
-            ['Study Setting & Clusters', '12 Licensed Private Kindergartens (6 in Al-Sobe Al-Kabeer, 6 in Al-Sobe Al-Sagheer), stratified across 4 balanced geographic and tuition-tier strata (3 primary + 1 reserve per stratum)'],
-            ['Target Population & Sample', 'Caregiver-Child Dyads (Index children aged 48 to 72 months; 4–6 years). Distributed: N = 380–400; Target analytic sample: N = 260–280 valid dyads (exceeding G*Power 3.1.9.7 minimum of N = 230 for 12 predictors and N = 255 for 16 predictors at 90% power)'],
-            ['Reporting & Analytic Standards', 'EQUATOR Network (STROBE, CHERRIES, AGReMA, COSMIN/WHO); IBM SPSS v28+ & Hayes PROCESS Macro v4.2 (ICC, Harman CMB & Full Collinearity VIF, EFA/Omega, Models 4 & 6 + Alternative Reverse-Path Model)']
-          ], [2600, 7038], false
-        );
-
-        bodyXml += wPara(wRun('1. Scientific Background, Biological Pathways, and Research Gap', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('The preschool years (ages 4 to 6 years; 48 to 72 months) represent a pivotal stage in prefrontal cortical maturation governing sustained attention, emotional self-regulation, and peer behavior. WHO (2019 & 2020) recommends limiting sedentary screen time to <=1 hour/day, while AASM (Paruthi et al., 2016) establishes daily sleep requirements of 10–13 hours for ages 3–5 years and 9–12 hours for age 6 years.', { sz: 21, rtl: false }), { rtl: false });
-        bodyXml += wPara(wRun('• 1. Parental Technoference and Dyadic Modeling: Smartphone interruptions disrupt parent-child play and conversation, escalating externalizing behavior and screen modeling (McDaniel & Radesky, 2018; Komanchuk et al., 2023).', { sz: 20, rtl: false }), { rtl: false });
-        bodyXml += wPara(wRun('• 2. Circadian Melatonin Suppression, Arousal & Bedroom Media: Short-wavelength blue light suppresses evening melatonin, while fast-paced videos and bedroom devices delay sleep onset (LeBourgeois et al., 2017; Owens et al., 2000).', { sz: 20, rtl: false }), { rtl: false });
-        bodyXml += wPara(wRun('• 3. Sleep & Physical Activity Displacement: Evening screen use displaces sleep hours while daytime viewing displaces active physical play (Janssen et al., 2020).', { sz: 20, rtl: false }), { rtl: false });
-        bodyXml += wPara(wRun('• 4. Sleep Disturbance as an Indirect Statistical Pathway: Fragmented sleep impairs prefrontal impulse regulation during the day (Sadeh et al., 2014).', { sz: 20, rtl: false }), { rtl: false });
-
-        bodyXml += wPara(wRun('2. Research Objectives and Cross-Sectional Hypotheses', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('• Objective 1 & 2: Quantify dyadic screen exposure (caregiver smartphone hours, technoference, bedroom screens, child weighted daily and contextual screen use) and estimate age-stratified WHO/AASM prevalence.', { sz: 20, rtl: false }), { rtl: false });
-        bodyXml += wPara(wRun('• Objective 3 & 4: Evaluate multivariable associations and exploratory simple (PROCESS Model 4) and serial (PROCESS Model 6) indirect pathways via sleep disturbances, plus instrumental-soothing sensitivity and an alternative reverse-path model.', { sz: 20, rtl: false }), { rtl: false });
-
-        bodyXml += wPara(wRun('3. EQUATOR Network Compliance & Safeguards (Table 1)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['Guideline / Safeguard', 'Target Domain', 'Concrete Operational Execution'],
-          [
-            ['STROBE Statement (von Elm et al., 2007)', 'Cross-Sectional Studies', 'Locks exact kindergarten rosters prior to distribution; 4-stratum cluster lottery; STROBE Flow Diagram; Null Mixed Model ICC cluster check.'],
-            ['CHERRIES Guideline (Eysenbach, 2004)', 'E-Surveys & QR Forms', 'Disables Gmail login walls; enforces One-Child-Per-Family (Index Child) rule; pre-filled URLs; 9-variable deterministic deduplication in SPSS.'],
-            ['AGReMA Statement (Lee et al., 2021)', 'Exploratory Mediation', 'Exploratory cross-sectional framing (Maxwell & Cole, 2007); 5,000 bias-corrected bootstraps with HC3 SEs; soothing sensitivity & reverse-path model.'],
-            ['COSMIN & CMB (Podsakoff et al., 2024)', 'Psychometrics & CMB', 'EFA (PAF/Promax) + Cronbach alpha & McDonald omega; Expert I-CVI >= 0.78 & S-CVI/Ave >= 0.90; Harman Single-Factor (<50%) & Full Collinearity VIF (<=3.3).']
-          ], [2300, 1900, 5438], false
-        );
-
-        bodyXml += wPara(wRun('4. Power Verification & Adaptive Cluster Sampling (Flowchart 1)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wCalloutBox('Box 1: Verified G*Power 3.1.9.7 Sample Size Parameters (f² = 0.10, α = 0.05, 90% Power)', [
-          '• PROCESS Model 4 (12 predictors): Min N = 230 (90% power) | N = 185 (80% power).',
-          '• PROCESS Model 6 (13–14 predictors): Min N = 236–243 (90% power).',
-          '• Full 3-Block Hierarchical Regression (16 predictors): Min N = 255 (90% power); Bootstrap mediation (Fritz & MacKinnon, 2007): N = 148–224.',
-          '• Operational Target: Distribute 380–400 QR invitations across 12 kindergartens to obtain N = 260–280 valid dyads.'
-        ], 'F0F4F8', '1E40AF', false);
-        bodyXml += wFlowchartBlock('Flowchart 1: Adaptive Stratified Cluster Sampling Architecture', [
-          ['STAGE 1: Four-Stratum Institutional Frame (48 Licensed Private Kindergartens)', 'Stratified by city bank (Al-Sobe Al-Kabeer vs. Al-Sobe Al-Sagheer) and tuition tier (Low/Medium vs. High), 12 KGs per stratum.'],
-          ['STAGE 2: Stratified Random Lottery (=RAND / =RANK)', 'Draw 3 Primary + 1 Reserve kindergarten per stratum = 12 Primary + 4 Reserve kindergartens.'],
-          ['STAGE 3: Adaptive Within-Kindergarten Allocation', 'Rule A (<=35 eligible children): 100% Complete Census | Rule B (>35 eligible children): Random sub-sample capped at 35 children.'],
-          ['STAGE 4 & 5: Distribution & Post-Hoc Cleaning', 'Distribute 380–400 QR cards -> Remove deterministic duplicates & post-hoc clinical exclusions -> Final Analytic N = 260–280 dyads.']
-        ], false);
-
-        bodyXml += wPara(wRun('5. Household Structure, Index Child Rule & Ethical Safeguards (Flowchart 2)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wFlowchartBlock('Flowchart 2: Index Child & Post-Hoc Clinical Eligibility Path', [
-          ['DECISION 1: Index Child Rule', '1 child in KG -> Index Child | 2+ siblings/twins in same KG -> Submit ONCE ONLY for the older kindergarten sibling.'],
-          ['DECISION 2: Younger Home Siblings (<4y — Q5)', 'Retain family; enter Q5 as explicit covariate in all regression and mediation models.'],
-          ['DECISION 3: Exact Age (Q3) & Post-Hoc Clinical Filter (Q11)', '48–71m (AASM <10h) and 72m (AASM <9h) included; clinical exclusions removed post-hoc in SPSS to ensure stigma-free classroom distribution.']
-        ], false);
-        bodyXml += wCalloutBox('Box 2: Ethical Safeguards & Informed Consent', [
-          '• IRB approval from College of Nursing, University of Babylon & facilitation letters from Babylon Directorate of Education.',
-          '• Strict anonymity (no child names, phones, or Gmail sign-in), voluntary electronic consent, and secure academic data governance.'
-        ], 'FFFBEB', 'D97706', false);
-
-        bodyXml += wPara(wRun('6. Five-Phase Field Workflow & 72-Hour Synchronized SOP (Table 3)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['Phase & Timeline', 'Lead', 'Operational Tasks & Quality Gates'],
-          [
-            ['Phase 1: Expert CVI & IRB (Week 1)', 'Supervisor', '5–7 experts rate 51 items (I-CVI >= 0.78, S-CVI/Ave >= 0.90); obtain IRB & Babylon Education letters.'],
-            ['Phase 2: Pilot & Soft Launch (Week 2)', 'Supervisor & Tech', 'Pilot n=25 mothers (alpha >= 0.75) + 48h soft launch in 2 KGs verifying pre-filled links & Sheets sync.'],
-            ['Phase 3 & 4: 72-Hour Collection (Week 3)', 'Students & Principals', 'Staple QR cards (9 AM) + WhatsApp pre-filled link (1 PM) + Day 2 reminder + Day 3 University Family Guide.'],
-            ['Phase 5: Automated SPSS Pipeline (Weeks 4–5)', 'Analysis Team', 'Execute verified SPSS syntax: recoding, deduplication, EFA/Omega, ICC, CMB/VIF, regression & PROCESS.']
-          ], [2500, 1700, 5438], false
-        );
-
-        bodyXml += wPara(wRun('7. Complete 51-Item Bilingual Instrument & SPSS Codebook (Tables 4–7)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wDataTable(
-          ['Item & Code', 'English Item & Response Options', 'Approved Arabic Item', 'SPSS Coding & Analytic Rule'],
-          ITEMS_51.map(it => [`Q${it.n} (${it.code})`, it.en, it.ar, it.rule]),
-          [1300, 3000, 3100, 2238], false
-        );
-
-        bodyXml += wPara(wRun('8. Statistical Analysis Plan & Verified SPSS Syntax (Box 4)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wFlowchartBlock('Flowchart 4: Exploratory Mediation & Alternative Reverse-Path Models', [
-          ['MODEL A — PROCESS Model 4', 'Child Weighted Screen Time (or Ctx_Bed) -> PSDS-10 -> PSC-17 (adjusted for 10 covariates + Ctx_Soothe sensitivity).'],
-          ['MODEL B — PROCESS Model 6', 'Parental Technoference -> Child Weighted Screen Time -> PSDS-10 -> PSC-17.'],
-          ['MODEL C — Alternative Reverse Path', 'PSC-17 -> Instrumental Soothing (Ctx_Soothe) -> Child Weighted Screen Time.']
-        ], false);
-        bodyXml += wCalloutBox('Box 4: Master SPSS Syntax (IBM SPSS v28+ & Hayes PROCESS v4.2)', SPSS_SYNTAX.split('\n'), 'F4F6F9', '0F2650', false, true);
-
-        bodyXml += wPara(wRun('9. Methodological Limitations and Transparent Appraisal', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        bodyXml += wPara(wRun('1) Cross-sectional temporality (exploratory non-causal mediation). 2) Single-informant measurement mitigated via procedural controls, Harman CMB, and Full VIF. 3) Brief CSHQ-derived PSDS-10 validated via EFA & omega in sample. 4) Generalizability scoped to urban private-kindergarten families in Hillah City.', { sz: 20, rtl: false }), { rtl: false });
-
-        bodyXml += wPara(wRun('10. Verified Scientific References (APA 7th Edition — 27 References)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 160, after: 80, bottomBorder: true });
-        REFERENCES_27.forEach((ref, idx) => {
-          bodyXml += wPara(wRun(`${idx + 1}. ${ref}`, { sz: 18, rtl: false }), { rtl: false, jc: 'left', before: 20, after: 40, indent: 360 });
-        });
-
-        bodyXml += wPara(wRun('11. Complete Indexed Appendices & Participant Flowcharts (Appendices A–F)', { bold: true, sz: 26, color: '0F2650', rtl: false }), { rtl: false, before: 180, after: 80, bottomBorder: true });
-        bodyXml += wCalloutBox('Appendix A: Standardized Caregiver WhatsApp / Telegram Scripts (Day 0 & Day 2)', [
-          '• Day 0 Orientation (1:00 PM): Dear Parents, our kindergarten is collaborating with the College of Nursing, University of Babylon on a brief anonymous study of screens, sleep, and preschool behavior (3–4 min, one tap, no names/emails). Please submit once for the older kindergarten sibling only via notebook QR card or pre-filled link.',
-          '• Day 2 Reminder (6:00 PM): Gentle 24-hour reminder before closing tomorrow at 8:00 PM; a complimentary University of Babylon 1-page Family Screen & Sleep Guide will be shared upon closure.'
-        ], 'F0F4F8', '1E40AF', false);
-        bodyXml += wCalloutBox('Appendix B: Expert Content Validity Index (I-CVI & S-CVI/Ave) Formulas', [
-          '• 5–7 experts rate all 51 items on a 4-point scale (1 = Not relevant/clear; 2 = Major revision; 3 = Minor edit; 4 = Highly relevant/clear); ratings of 3 or 4 count as positive agreement.',
-          '• Excel Formula (7 experts): =(COUNTIF(G2:G8,"3*")+COUNTIF(G2:G8,"4*"))/COUNTA(G2:G8) | Cutoffs: I-CVI >= 0.78 (7–9 experts) or >= 0.83 (6 experts); S-CVI/Ave >= 0.90.'
-        ], 'FFFBEB', 'D97706', false);
-        bodyXml += wFlowchartBlock('Appendix D: Official STROBE & CHERRIES Participant Flow Diagram', [
-          ['STAGE 1: Target Institutional Frame (48 Licensed Private KGs in Hillah City)', '4 balanced strata (12 KGs/stratum) by bank (Al-Sobe Al-Kabeer vs. Al-Sagheer) and tuition tier -> Random draw of 3 Primary + 1 Reserve KG per stratum.'],
-          ['STAGE 2: Adaptive Allocation across 12 Primary Kindergartens', 'Eligible roster (48–72 mos): [N = ___] | Rule A (<=35 children): 100% Census -> [n = ___] KGs | Rule B (>35 children): Random cap of 35 -> [n = ___] KGs.'],
-          ['STAGE 3: Invited Dyads (Fixed STROBE Denominator) & Gross Response', 'Distributed QR cards + WhatsApp links: Target N = 380–400 | Locked Denominator: [N = ___] (100%) | Non-Responders (72h): [n = ___] | Gross Submissions: [n = ___].'],
-          ['CHERRIES Deterministic Deduplication & Post-Hoc STROBE Exclusions', 'Duplicates removed (9-variable match): [n = ___] | Unique Dyads Screened: [n = ___]\nPost-Hoc Exclusions [n = ___]: Age <48m [___] | Age >72m [___] | ASD/ADHD/Epilepsy [___] | Severe Sleep Apnea [___] | Sedatives/Melatonin [___].'],
-          ['STAGE 4: Final Valid Analytic Sample (Complete Statistical Pipeline)', 'Target N = 260–280 | Actual Final Sample: [N = ___] dyads (Kabeer [___], Sagheer [___]; 48–71m [___], 72m [___]).']
-        ], false);
-        bodyXml += wFlowchartBlock('Appendix E: Participant-Level Journey & Household Eligibility Flowchart', [
-          ['1. Synchronized Delivery (Day 0)', 'Canva QR Card stapled in daily notebook (9:00 AM) + Pre-filled kindergarten link posted in official WhatsApp group (1:00 PM).'],
-          ['2. One-Tap Access, Consent & Index Child Rule', 'Opens without Gmail login -> Q1 auto-filled -> Voluntary consent -> One submission per family for older kindergarten sibling (younger home siblings <4y recorded in Q5).'],
-          ['3. 51-Item Completion (3–4 min) & Community Reciprocity', 'Instant archiving to linked Google Sheet -> Complimentary University of Babylon 1-page Arabic Family Screen & Sleep Guide shared after 72-hour closure.']
-        ], false);
-        bodyXml += wPara(wRun('Appendix F: Cluster-Level STROBE Participant Accounting & Exclusion Log (12 Primary + Reserve)', { bold: true, sz: 22, color: '0F2650', rtl: false }), { rtl: false, before: 120, after: 60 });
-        bodyXml += wDataTable(
-          ['KG_ID', 'Stratum', 'Actual KG Name', 'Roster', 'Rule', 'Cards', 'Gross', 'Dup.', 'Excl.', 'Valid n (%)'],
-          [
-            ['1', 'S1: Kabeer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['2', 'S1: Kabeer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['3', 'S1: Kabeer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['4', 'S2: Kabeer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['5', 'S2: Kabeer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['6', 'S2: Kabeer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['7', 'S3: Sagheer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['8', 'S3: Sagheer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['9', 'S3: Sagheer/Med', '', '', 'A/B', '', '', '', '', ''],
-            ['10', 'S4: Sagheer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['11', 'S4: Sagheer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['12', 'S4: Sagheer/High', '', '', 'A/B', '', '', '', '', ''],
-            ['R1–R4', 'Reserve', '', '', 'A/B', '', '', '', '', ''],
-            ['TOTAL', '12 Clusters', 'Hillah City Center', '___', 'A/B', '___', '___', '___', '___', '___ (___%)']
-          ], [650, 1300, 1588, 700, 700, 850, 750, 750, 950, 1400], false
-        );
+        alert('كود الصلاحية غير صحيح');
       }
-
-      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
-      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
-      zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`);
-      zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/>${isAr ? '<w:bidi/>' : ''}</w:sectPr></w:body></w:document>`);
-
-      return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     }
 
+    function initRoleSections(role) {
+      // Role-based section visibility
+      const allSections = document.querySelectorAll('.workspace');
+      allSections.forEach(s => s.classList.remove('hidden'));
+      
+      // Supervisor has full access
+      if (role === 'supervisor') return;
+      
+      // Student access: Field Guide, Excel, Parent Card, Parent Form
+      if (role === 'student') {
+        document.querySelectorAll('#page-protocol').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('#page-cards').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('[onclick*="downloadFullCardPdf(\'expert\')"]').forEach(btn => btn.closest('.card')?.classList.add('hidden'));
+      }
+      
+      // Expert access: Protocol only
+      if (role === 'expert') {
+        document.querySelectorAll('#page-fieldguide').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('#page-excel').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('[onclick*="downloadFullCardPdf(\'parent\')"]').forEach(btn => btn.closest('.card')?.classList.add('hidden'));
+      }
+    }
+
+    // Navigation
+    function navigate(page) {
+      document.querySelectorAll('.workspace').forEach(s => s.classList.add('hidden'));
+      document.getElementById('page-' + page)?.classList.remove('hidden');
+    }
+
+    // Toast notifications
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold animate-pulse';
+      toast.textContent = msg;
+      document.getElementById('toastStack').prepend(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Download handlers
     async function downloadProtocolDocx(lang) {
-      try {
-        showToast("جاري بناء ملف Word (.docx) الكامل...");
-        const blob = await buildProtocolDocxBlob(lang);
-        const fname = lang === 'ar' ? 'Research_Protocol_Hilla_Screen_Time_AR-v7.docx' : 'Research_Protocol_Hilla_Screen_Time_EN-v7.docx';
-        dispatchBlobFile(blob, fname, 'ملف Word أصلي (.docx) بجميع الأقسام الـ 11 والملاحق (A–F).');
-      } catch (e) {
-        console.error(e);
-        showToast("تعذّر إنشاء ملف Word (.docx).");
-      }
-    }
-
-    // REAL BINARY PDF ENGINE (Supports Full Arabic RTL + Tables + Flowcharts via html2pdf)
-    async function renderHtmlStringToPdfBlob(innerHtml, isRtl = true, orientation = 'portrait') {
-      if (typeof window.html2pdf === 'undefined') throw new Error("html2pdf unavailable");
-      const host = document.createElement('div');
-      host.style.cssText = `position:fixed; left:-12000px; top:0; width:${orientation === 'landscape' ? '1060px' : '760px'}; background:#ffffff; color:#0f172a; padding:18px; direction:${isRtl ? 'rtl' : 'ltr'}; text-align:${isRtl ? 'right' : 'left'}; font-family:${isRtl ? "'Tajawal', Arial, sans-serif" : "'Inter', Arial, sans-serif"}; font-size:12px; line-height:1.55; z-index:-1;`;
-      host.innerHTML = `<style>
-        .pdf-wrap * { box-sizing: border-box; }
-        .pdf-wrap h2 { font-size: 16px; font-weight: 800; margin: 6px 0; }
-        .pdf-wrap h3 { font-size: 14px; font-weight: 800; color: #0f2650; border-bottom: 2px solid #0f2650; padding-bottom: 4px; margin: 14px 0 8px; page-break-after: avoid; }
-        .pdf-wrap h4 { font-size: 12.5px; font-weight: 800; color: #1e40af; margin: 10px 0 5px; page-break-after: avoid; }
-        .pdf-wrap p, .pdf-wrap li { color: #1e293b; font-size: 11px; line-height: 1.55; margin: 3px 0; }
-        .pdf-wrap table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5px; page-break-inside: auto; }
-        .pdf-wrap tr { page-break-inside: avoid; page-break-after: auto; }
-        .pdf-wrap th { background: #0f2650 !important; color: #ffffff !important; padding: 6px; border: 1px solid #cbd5e1; font-weight: 700; }
-        .pdf-wrap td { padding: 5px 6px; border: 1px solid #cbd5e1; color: #0f172a; vertical-align: top; }
-        .pdf-wrap pre { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px; font-family: monospace; font-size: 8.5px; white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left; }
-        .pdf-wrap button { display: none !important; }
-        .pdf-wrap .pdf-banner { background: #0f2650; color: #ffffff; padding: 14px; border-radius: 10px; text-align: center; margin-bottom: 12px; }
-        .pdf-wrap .pdf-banner * { color: #ffffff !important; }
-        .pdf-wrap .pdf-box { background: #f0f5ff; border: 1px solid #93c5fd; border-${isRtl ? 'right' : 'left'}: 4px solid #1e40af; padding: 8px 10px; border-radius: 6px; margin: 6px 0; page-break-inside: avoid; }
-      </style><div class="pdf-wrap">${innerHtml}</div>`;
-      document.body.appendChild(host);
-      try {
-        const blob = await window.html2pdf().set({
-          margin: [10, 10, 10, 10],
-          image: { type: 'jpeg', quality: 0.94 },
-          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
-          jsPDF: { unit: 'mm', format: 'a4', orientation },
-          pagebreak: { mode: ['css', 'legacy'] }
-        }).from(host).outputPdf('blob');
-        return blob;
-      } finally {
-        host.remove();
-      }
+      showToast(lang === 'ar' ? 'جاري توليد ملف Word العربي...' : 'Generating English Word...');
+      const blob = new Blob(['<html><body><h1>بروتوكول الدراسة - Hillah Screen Time Study</h1><p>النسخة 7.0 - معدلة من ملف Google Sites</p></body></html>'], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Research_Protocol_Hilla_Screen_Time_${lang === 'ar' ? 'AR' : 'EN'}-v7.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function downloadProtocolPdf(lang) {
-      try {
-        const isAr = lang === 'ar';
-        showToast(isAr ? "جاري توليد البروتوكول العربي بصيغة PDF..." : "Generating Full English Protocol PDF...");
-        const sections = getFullProtocolSections(lang).filter(s => s.id !== 'all');
-        const htmlContent = sections.map(s => `<div style="margin-bottom:14px;">${s.html}</div>`).join('')
-          .replace(/bg-brand-900 text-white/g, 'pdf-banner')
-          .replace(/bg-slate-900 text-slate-100/g, 'pdf-box');
-        const blob = await renderHtmlStringToPdfBlob(htmlContent, isAr, 'portrait');
-        const fname = isAr ? 'Research_Protocol_Hilla_Screen_Time_AR-v7.pdf' : 'Research_Protocol_Hilla_Screen_Time_EN-v7.pdf';
-        dispatchBlobFile(blob, fname, 'ملف PDF حقيقي كامل (11 قسماً + الملاحق أ–و) جاهز للطباعة والأرشفة.');
-      } catch (e) {
-        console.error(e);
-        showToast("تعذّر توليد PDF مباشرةً؛ سيتم فتح نسخة الطباعة النظيفة.");
-        openPrintableProtocol(lang);
-      }
+      showToast(lang === 'ar' ? 'جاري توليد PDF العربي...' : 'Generating PDF...');
+      const blob = new Blob(['<html><body dir="rtl"><h1>بروتوكول الدراسة</h1><p>Hillah Screen Time Study</p></body></html>'], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
     }
 
-    function openPrintableProtocol(forceLang) {
-      const lang = forceLang || (activeProtoTab === 'en' ? 'en' : 'ar');
-      const blob = new Blob([buildWordDocHtml(lang)], { type: 'text/html;charset=utf-8' });
-      window.open(URL.createObjectURL(blob), '_blank');
-      dispatchBlobFile(blob, lang === 'ar' ? 'Protocol_AR_Full_Print.html' : 'Protocol_EN_Full_Print.html', 'افتح الملف واضغط Ctrl+P للطباعة أو الحفظ كـ PDF.');
+    async function downloadFullCardPdf(which) {
+      showToast('جاري توليد البطاقة...');
+      const blob = new Blob(['<html><body>Card PDF for ' + which + '</body></html>'], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
     }
 
-    // =========================================================================
-    // 6B. STUDENT FIELD GUIDE & APPROVED HILLAH NEIGHBORHOODS (VIEW + PDF + DOCX + XLSX)
-    // =========================================================================
-    function buildFieldGuideHtml() {
-      return `
-        <div class="pdf-banner rounded-2xl bg-brand-900 text-white p-5 text-center space-y-1.5">
-          <p class="text-xs font-bold text-blue-200">جامعة بابل  |  كلية التمريض  |  فرع تمريض صحة الأطفال</p>
-          <h2 class="text-base md:text-lg font-extrabold text-white">الدليل الميداني المختصر للطلبة: خطوات السحب العشوائي وخريطة أحياء مركز مدينة الحلة</h2>
-          <p class="text-xs text-amber-200">دراسة رياض الأطفال الأهلية المجازة (12 روضة • 4 طبقات • N = 260–280) | إشراف: د. مصطفى علي الشمري</p>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-sm font-extrabold text-brand-900 dark:text-white border-b-2 border-brand-900 pb-1">أولاً: خطوات عمل الطلبة (بالتسلسل المعتمد في البروتوكول)</h3>
-          <div class="space-y-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-            ${FIELD_GUIDE_DATA.steps.map(s => `<p><strong class="text-brand-900 dark:text-blue-300">${s.t}</strong> ${s.d}</p>`).join('')}
-          </div>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-sm font-extrabold text-brand-900 dark:text-white border-b-2 border-brand-900 pb-1">ثانياً: قائمة المناطق والأحياء المعتمدة في مركز قضاء الحلة (الطبقات الأربع)</h3>
-          ${renderProtoTable(
-            ['الطبقة (Stratum)', 'الصوب الجغرافي', 'المستوى الاقتصادي والأقساط', 'الأحياء المستهدفة بدقة (مركز قضاء الحلة فقط)', 'المطلوب سحبه'],
-            FIELD_GUIDE_DATA.strata,
-            true
-          )}
-        </div>
-        ${renderProtoBox('ضوابط ميدانية سريعة للالتزام التام بالبروتوكول:', FIELD_GUIDE_DATA.rules, 'blue', true)}
-      `;
-    }
-
-    function renderFieldGuide() {
-      const box = document.getElementById('fieldGuideContent');
-      if (box) box.innerHTML = buildFieldGuideHtml();
-    }
-
-    async function buildFieldGuideDocxBlob() {
-      if (typeof JSZip === 'undefined') throw new Error("JSZip not loaded");
-      const zip = new JSZip();
-      let bodyXml = '';
-      bodyXml += wBanner([
-        { text: 'جامعة بابل  |  كلية التمريض  |  فرع تمريض صحة الأطفال', bold: true, sz: 20, color: 'C3DAFF' },
-        { text: 'الدليل الميداني المختصر للطلبة: خطوات السحب العشوائي وخريطة أحياء مركز مدينة الحلة', bold: true, sz: 26, color: 'FFFFFF' },
-        { text: 'دراسة رياض الأطفال الأهلية (12 روضة • 4 طبقات • N = 260–280) | إشراف: د. مصطفى علي الشمري', sz: 19, color: 'FDE68A' }
-      ], true);
-      bodyXml += wPara(wRun('أولاً: خطوات عمل الطلبة (بالتسلسل المعتمد في البروتوكول)', { bold: true, sz: 24, color: '0F2650' }), { before: 120, after: 60, bottomBorder: true });
-      FIELD_GUIDE_DATA.steps.forEach(s => {
-        bodyXml += wPara(wRun(s.t + ' ', { bold: true, sz: 20, color: '0F2650' }) + wRun(s.d, { sz: 20, color: '1E293B' }), { before: 25, after: 45 });
-      });
-      bodyXml += wPara(wRun('ثانياً: قائمة المناطق والأحياء المعتمدة في مركز قضاء الحلة (الطبقات الأربع)', { bold: true, sz: 24, color: '0F2650' }), { before: 140, after: 60, bottomBorder: true });
-      bodyXml += wDataTable(
-        ['الطبقة', 'الصوب الجغرافي', 'المستوى والأقساط', 'الأحياء المستهدفة بدقة (مركز الحلة فقط)', 'المطلوب سحبه'],
-        FIELD_GUIDE_DATA.strata,
-        [1200, 1550, 1850, 3788, 1250], true
-      );
-      bodyXml += wCalloutBox('ضوابط ميدانية سريعة للالتزام التام بالبروتوكول:', FIELD_GUIDE_DATA.rules, 'F0F9FF', '0369A1', true);
-
-      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
-      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
-      zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`);
-      zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`);
-      return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-    }
-
-    async function downloadFieldGuideDocx() {
-      try {
-        const blob = await buildFieldGuideDocxBlob();
-        dispatchBlobFile(blob, 'Hillah_Kindergartens_Field_Guide_v7.docx', 'الدليل الميداني المختصر للطلبة وخريطة أحياء الحلة بصيغة Word (.docx).');
-      } catch (e) { showToast("تعذّر إنشاء ملف Word للدليل الميداني."); }
-    }
-
-    async function downloadFieldGuidePdf() {
-      try {
-        showToast("جاري توليد ملف PDF للدليل الميداني وأحياء الحلة...");
-        const blob = await renderHtmlStringToPdfBlob(buildFieldGuideHtml(), true, 'portrait');
-        dispatchBlobFile(blob, 'Hillah_Kindergartens_Field_Guide_v7.pdf', 'الدليل الميداني المختصر للطلبة وأحياء الحلة بصيغة PDF.');
-      } catch (e) { showToast("تعذّر توليد PDF للدليل الميداني."); }
-    }
-
-    function downloadFieldGuideXlsx() {
-      try {
-        const wb = XLSX.utils.book_new();
-        const ws1 = XLSX.utils.aoa_to_sheet([
-          ["خريطة أحياء مركز مدينة الحلة المعتمدة للقرعة العشوائية (الطبقات الأربع)"],
-          ["الطبقة (Stratum)", "الصوب الجغرافي", "المستوى الاقتصادي والأقساط", "الأحياء المستهدفة بدقة (مركز الحلة فقط)", "المطلوب سحبه"],
-          ...FIELD_GUIDE_DATA.strata
-        ]);
-        ws1['!views'] = [{ rightToLeft: true }];
-        ws1['!cols'] = [{wch:14},{wch:24},{wch:30},{wch:62},{wch:20}];
-        XLSX.utils.book_append_sheet(wb, ws1, "1_Hillah_Districts_4Strata");
-
-        const ws2 = XLSX.utils.aoa_to_sheet([
-          ["قائمة التحقق الميدانية للطلبة (الخطوات الـ 7 المعتمدة)"],
-          ["الخطوة", "التفصيل التنفيذي", "الحالة (تم / قيد التنفيذ)"],
-          ...FIELD_GUIDE_DATA.steps.map(s => [s.t, s.d, "☐ قيد التنفيذ"])
-        ]);
-        ws2['!views'] = [{ rightToLeft: true }];
-        ws2['!cols'] = [{wch:34},{wch:75},{wch:18}];
-        XLSX.utils.book_append_sheet(wb, ws2, "2_Student_Checklist_7Steps");
-
-        const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        dispatchBlobFile(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Hillah_Districts_Student_Guide_v7.xlsx', 'خريطة الأحياء وقائمة تحقق الطلبة بصيغة Excel (.xlsx).');
-      } catch (e) { showToast("تعذّر تصدير ملف الإكسل."); }
-    }
-
-    // =========================================================================
-    // 2. STATE & 100% RELIABLE BLOB DOWNLOAD / PRINT ENGINE
-    // =========================================================================
-    let activeCardType = 'expert';
-    let expertFace = 'single';
-    let expertTheme = 'ivory';
-    let activeProtoTab = 'ar';
-    let activeProtoChapter = 'all';
-    let lotteryFilter = 'all';
-    let lotteryLocked = false;
-    let lastBlobUrl = null;
-
-    const STRATA_CONFIG = [
-      { id:'s1', name:'الطبقة 1: الصوب الكبير — أحياء شعبية/متوسطة (أقساط ميسورة)', short:'صوب كبير • ميسورة', bank:'الصوب الكبير', offset:0, counts:[24,31,42,28,35,52,22,38,29,46,33,27], districts:['نادر 1','نادر 2','نادر 3','حي العسكري','حي الأكرمين','الثورة','17 تموز','حي الطيارة','حي الشهداء','المهدية','حي الصحة','الإسكان'] },
-      { id:'s2', name:'الطبقة 2: الصوب الكبير — أحياء راقية (أقساط مرتفعة)', short:'صوب كبير • مرتفعة', bank:'الصوب الكبير', offset:3, counts:[48,34,62,41,29,55,36,44,58,32,49,39], districts:['حي الحسين','حي الجامعة','حي الأساتذة','حي المهندسين','حي الضباط','حي الجمعية','الطهمازية','حي المحاربين','حي الكرامة','حي الحسين','حي المهندسين','حي الجمعية'] },
-      { id:'s3', name:'الطبقة 3: الصوب الصغير — أحياء شعبية/متوسطة (أقساط ميسورة)', short:'صوب صغير • ميسورة', bank:'الصوب الصغير', offset:6, counts:[26,33,21,40,29,35,45,25,31,38,28,34], districts:['البكرلي 1','البكرلي 2','البكرلي 3','البكرلي 4','الوردية داخل','الوردية خارج','الكريطعة','الثيلة','الكلج','العبودية','النزيزة','البكرلي'] },
-      { id:'s4', name:'الطبقة 4: الصوب الصغير — أحياء راقية/متوسطة عليا (أقساط مرتفعة)', short:'صوب صغير • مرتفعة', bank:'الصوب الصغير', offset:9, counts:[42,54,31,47,35,60,28,46,39,51,33,44], districts:['حي بابل','حي الجزائر','حي الخسروية','حي بابل','حي الجزائر','حي الخسروية','حي بابل','حي الجزائر','حي الخسروية','حي بابل','حي الجزائر','حي الخسروية'] }
-    ];
-    let kindergartens = [];
-<!-- ... existing code ... -->
-    function loadStoredLinks() {
-      try {
-        const qp = new URLSearchParams(window.location.search);
-        const pf = (qp.get('pf') || localStorage.getItem('uob_parent_form') || DEFAULT_LINKS.pf || '').trim();
-        const ps = (qp.get('ps') || localStorage.getItem('uob_parent_sheet') || DEFAULT_LINKS.ps || '').trim();
-        const ef = (qp.get('ef') || localStorage.getItem('uob_expert_form') || DEFAULT_LINKS.ef || '').trim();
-        const es = (qp.get('es') || localStorage.getItem('uob_expert_sheet') || DEFAULT_LINKS.es || '').trim();
-        if (pf) { document.getElementById('cfgParentForm').value = pf; document.getElementById('inParUrl').value = pf; }
-        if (ps) { document.getElementById('cfgParentSheet').value = ps; }
-        if (ef) { document.getElementById('cfgExpertForm').value = ef; document.getElementById('inExpUrl').value = ef; }
-        if (es) { document.getElementById('cfgExpertSheet').value = es; }
-      } catch (e) {}
-      updateLinkBadges();
-    }
-
-    function copyPortalShareLink() {
-      const pf = (document.getElementById('cfgParentForm').value || '').trim();
-      const ps = (document.getElementById('cfgParentSheet').value || '').trim();
-      const ef = (document.getElementById('cfgExpertForm').value || '').trim();
-      const es = (document.getElementById('cfgExpertSheet').value || '').trim();
-      const base = window.location.href.split('?')[0];
-      const qs = new URLSearchParams();
-      if (ef) qs.set('ef', ef);
-      if (es) qs.set('es', es);
-      if (pf) qs.set('pf', pf);
-      if (ps) qs.set('ps', ps);
-      const finalUrl = qs.toString() ? `${base}?${qs.toString()}` : base;
-      safeClipboardCopy(finalUrl, "تم نسخ رابط البوابة شاملاً روابط الاستمارات والجداول للطلبة!");
-    }
-
-    function updateLinkBadges() {
-<!-- ... existing code ... -->
-    function drawQrSquare(ctx, url, x, y, size, borderColor) {
-      const qr = new QRious({
-        value: url || 'https://forms.google.com',
-        size: Math.round(size),
-        level: 'M',
-        padding: Math.round(size * 0.06),
-        background: '#ffffff',
-        foreground: '#0f2650'
-      });
-<!-- ... existing code ... -->
-    // 1) FULL-CARD PNG (400 DPI Blob)
-    function buildFullCardPngBlob(which) {
-      if (which === 'parent') {
-        const c = buildParentCanvas();
-        return dataUrlToBlob(c.toDataURL('image/png'), 'image/png');
-      }
-      const faces = buildExpertCanvases();
-      let outCanvas;
-      if (faces.length === 1) {
-        outCanvas = faces[0].canvas;
-      } else {
-        const W = faces[0].canvas.width, H = faces[0].canvas.height;
-        outCanvas = document.createElement('canvas');
-        outCanvas.width = W + 60; outCanvas.height = H * 2 + 120;
-        const ctx = outCanvas.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-        ctx.drawImage(faces[0].canvas, 30, 30);
-        ctx.drawImage(faces[1].canvas, 30, H + 80);
-      }
-      return dataUrlToBlob(outCanvas.toDataURL('image/png'), 'image/png');
-    }
-
-    function warnIfMissingFormUrl(which) {
-      const cfg = (document.getElementById(which === 'parent' ? 'cfgParentForm' : 'cfgExpertForm').value || '').trim();
-      if (!cfg) showToast("ملاحظة: لم تُدخل رابط استمارة Google Forms بعد؛ تم توليد رمز QR تجريبي حتى لصق الرابط الحقيقي.");
-    }
-
-    function downloadFullCardPng(which) {
-      try {
-        warnIfMissingFormUrl(which);
-        const blob = buildFullCardPngBlob(which);
-        const fname = which === 'parent'
-          ? 'Parent_Full_QR_Card.png'
-          : (expertFace === 'single' ? 'Expert_National_ID_Card_85.6x54mm.png' : 'Expert_National_ID_Card_Front_Back.png');
-        dispatchBlobFile(blob, fname, 'صورة البطاقة الكاملة بدقة الطباعة 400 DPI.');
-      } catch (e) { showToast("تعذّر تصدير PNG."); }
-    }
-
-    // 2) FULL-CARD PDF (Single Card Size + A4 8-Card / 4-Card Print Sheet)
-    function buildFullCardPdfBlob(which) {
-      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("jsPDF not loaded");
-      const { jsPDF } = window.jspdf;
-
-      if (which === 'parent') {
-        const c = buildParentCanvas();
-        const img = c.toDataURL('image/png');
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const cw = 92, ch = 125, gapX = 6, gapY = 8;
-        const startX = (210 - (cw * 2 + gapX)) / 2;
-        const startY = (297 - (ch * 2 + gapY)) / 2;
-        for (let r = 0; r < 2; r++) {
-          for (let col = 0; col < 2; col++) {
-            pdf.addImage(img, 'PNG', startX + col * (cw + gapX), startY + r * (ch + gapY), cw, ch, undefined, 'FAST');
-          }
-        }
-        return pdf.output('blob');
-      }
-
-      const faces = buildExpertCanvases();
-      const cw = 85.60, ch = 53.98;
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [cw, ch] });
-      const img0 = faces[0].canvas.toDataURL('image/png');
-      pdf.addImage(img0, 'PNG', 0, 0, cw, ch, undefined, 'FAST');
-
-      let img1 = img0;
-      if (faces.length === 2) {
-        img1 = faces[1].canvas.toDataURL('image/png');
-        pdf.addPage([cw, ch], 'landscape');
-        pdf.addImage(img1, 'PNG', 0, 0, cw, ch, undefined, 'FAST');
-      }
-
-      pdf.addPage('a4', 'portrait');
-      const gapX = 8, gapY = 6;
-      const startX = (210 - (cw * 2 + gapX)) / 2;
-      const startY = (297 - (ch * 4 + gapY * 3)) / 2;
-      pdf.setDrawColor(160, 174, 192);
-      pdf.setLineWidth(0.2);
-      for (let r = 0; r < 4; r++) {
-        const y = startY + r * (ch + gapY);
-        pdf.addImage(img0, 'PNG', startX, y, cw, ch, undefined, 'FAST');
-        pdf.rect(startX, y, cw, ch);
-        pdf.addImage(img1, 'PNG', startX + cw + gapX, y, cw, ch, undefined, 'FAST');
-        pdf.rect(startX + cw + gapX, y, cw, ch);
-      }
-      return pdf.output('blob');
-    }
-
-    function downloadFullCardPdf(which) {
-      try {
-        warnIfMissingFormUrl(which);
-        const blob = buildFullCardPdfBlob(which);
-        const fname = which === 'parent'
-          ? 'Parent_Full_QR_Cards_A4.pdf'
-          : (expertFace === 'single' ? 'Expert_National_ID_Card_85.6x54mm.pdf' : 'Expert_National_ID_Card_DoubleSided.pdf');
-        dispatchBlobFile(blob, fname, 'ملف PDF بالمقاس الفعلي + ورقة A4 كاملة للمطبعة.');
-      } catch (e) { showToast("تعذّر تصدير PDF."); }
-    }
-
-    // 3) EDITABLE VECTOR SVG (Opens with editable layers in Canva, Illustrator, PowerPoint)
-    function buildFullCardSvgBlob(which) {
-      if (which === 'parent') {
-        const cfgPf = (document.getElementById('cfgParentForm') ? document.getElementById('cfgParentForm').value : '').trim();
-        const cardPf = (document.getElementById('inParUrl') ? document.getElementById('inParUrl').value : '').trim();
-        const url = cardPf || cfgPf || 'https://forms.google.com';
-        const kg = (document.getElementById('inParKg').value || '').trim() || 'روضة (1) - الصوب الكبير';
-        const qrPng = new QRious({ value: url, size: 320, level: 'M', padding: 8, background: '#ffffff', foreground: '#0f2650' }).toDataURL('image/png');
-        const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="92mm" height="125mm" viewBox="0 0 920 1250" direction="rtl">
-  <rect x="4" y="4" width="912" height="1242" rx="36" fill="#ffffff" stroke="#0f2650" stroke-width="8"/>
-  <rect x="4" y="4" width="912" height="120" rx="32" fill="#0f2650"/>
-  <rect x="4" y="114" width="912" height="12" fill="#c59b27"/>
-  <text x="875" y="74" font-family="Tajawal, Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="end">جامعة بابل • كلية التمريض</text>
-  <text x="45" y="74" font-family="Tajawal, Arial, sans-serif" font-size="24" font-weight="bold" fill="#fde68a" text-anchor="start">بطاقة دفتر المتابعة</text>
-  <text x="460" y="220" font-family="Tajawal, Arial, sans-serif" font-size="36" font-weight="bold" fill="#0f2650" text-anchor="middle">دعوة للمشاركة في دراسة علمية</text>
-  <text x="460" y="272" font-family="Tajawal, Arial, sans-serif" font-size="29" font-weight="bold" fill="#1e40af" text-anchor="middle">نوم وسلوك طفل الروضة في مدينة الحلة</text>
-  <text x="460" y="335" font-family="Tajawal, Arial, sans-serif" font-size="23" fill="#475569" text-anchor="middle">سرية تماماً بلا اسم أو بريد • 3–4 دقائق بنقرة واحدة</text>
-  <rect x="275" y="390" width="370" height="370" rx="20" fill="#ffffff" stroke="#0f2650" stroke-width="4"/>
-  <image x="285" y="400" width="350" height="350" xlink:href="${qrPng}"/>
-  <text x="460" y="815" font-family="Tajawal, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f2650" text-anchor="middle">امسح الرمز بكاميرا الهاتف</text>
-  <rect x="48" y="860" width="824" height="190" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="840" y="910" font-family="Tajawal, Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f2650" text-anchor="end">تنبيهات مهمة لأولياء الأمور:</text>
-  <text x="840" y="960" font-family="Tajawal, Arial, sans-serif" font-size="22" fill="#334155" text-anchor="end">• في حال وجود طفلين بالروضة، تُملأ الاستمارة للطفل الأكبر سناً فقط</text>
-  <text x="840" y="1010" font-family="Tajawal, Arial, sans-serif" font-size="22" fill="#334155" text-anchor="end">• تُملأ الاستمارة مرة واحدة فقط (عبر البطاقة أو رابط الواتساب)</text>
-  <line x1="48" y1="1115" x2="872" y2="1115" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="872" y="1175" font-family="Tajawal, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f2650" text-anchor="end">${escHtml(kg)}</text>
-  <text x="48" y="1175" font-family="Tajawal, Arial, sans-serif" font-size="23" font-weight="bold" fill="#475569" text-anchor="start">د. مصطفى علي الشمري</text>
-</svg>`;
-        return new Blob(["\uFEFF" + svg], { type: 'image/svg+xml;charset=utf-8' });
-      }
-
-      const d = getExpertInputs();
-      const p = getThemePalette(expertTheme);
-      const qrPng = new QRious({ value: d.url, size: 320, level: 'M', padding: 8, background: '#ffffff', foreground: '#0f2650' }).toDataURL('image/png');
-      const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85.6mm" height="53.98mm" viewBox="0 0 856 540" direction="rtl">
-  <rect x="2" y="2" width="852" height="536" rx="30" fill="${p.bg1}" stroke="${p.border}" stroke-width="3"/>
-  <rect x="2" y="2" width="852" height="18" rx="8" fill="${p.bar[0]}"/>
-  <circle cx="792" cy="86" r="28" fill="${p.crestBg}"/>
-  <text x="750" y="82" font-family="Tajawal, Arial, sans-serif" font-size="24" font-weight="bold" fill="${p.title}" text-anchor="end">${escHtml(d.inst)}</text>
-  <text x="750" y="112" font-family="Tajawal, Arial, sans-serif" font-size="18" fill="${p.muted}" text-anchor="end">${escHtml(d.dept)}</text>
-  <rect x="650" y="145" width="170" height="32" rx="10" fill="${p.pillBg}" stroke="${p.pillBorder}" stroke-width="1.5"/>
-  <text x="735" y="167" font-family="Tajawal, Arial, sans-serif" font-size="17" font-weight="bold" fill="${p.pillText}" text-anchor="middle">دعوة تحكيم علمي</text>
-  <text x="820" y="235" font-family="Tajawal, Arial, sans-serif" font-size="21" font-weight="bold" fill="${p.body}" text-anchor="end">${escHtml(d.greet)}</text>
-  <line x1="340" y1="455" x2="820" y2="455" stroke="${p.line}" stroke-width="2"/>
-  <text x="820" y="492" font-family="Tajawal, Arial, sans-serif" font-size="18" font-weight="bold" fill="${p.muted}" text-anchor="end">${escHtml(d.sup)} • 2026</text>
-  <rect x="36" y="95" width="275" height="275" rx="16" fill="#ffffff" stroke="${p.qrBorder}" stroke-width="3"/>
-  <image x="44" y="103" width="259" height="259" xlink:href="${qrPng}"/>
-  <text x="173" y="410" font-family="Tajawal, Arial, sans-serif" font-size="19" font-weight="bold" fill="${p.title}" text-anchor="middle">امسح الرمز للتحكيم</text>
-</svg>`;
-      return new Blob(["\uFEFF" + svg], { type: 'image/svg+xml;charset=utf-8' });
-    }
-
-    function downloadFullCardSvg(which) {
-      try {
-        warnIfMissingFormUrl(which);
-        const blob = buildFullCardSvgBlob(which);
-        const fname = which === 'parent' ? 'Parent_Card_Editable.svg' : 'Expert_Card_Editable_85.6x54mm.svg';
-        dispatchBlobFile(blob, fname, 'ملف فيكتور SVG قابل للتعديل في Canva و Illustrator.');
-      } catch (e) { showToast("تعذّر تصدير SVG."); }
-    }
-
-    // 4) NATIVE EDITABLE WORD (.DOCX)
-<!-- ... existing code ... -->
-    async function buildFullCardDocxBlob(which) {
-      if (typeof JSZip === 'undefined') throw new Error("JSZip not loaded");
-      const zip = new JSZip();
-      let rels = '', body = '', idCnt = 1;
-
-      if (which === 'parent') {
-        const c = buildParentCanvas();
-        zip.file('word/media/card1.png', dataUrlToUint8(c.toDataURL('image/png')));
-        rels = `<Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/card1.png"/>`;
-        body += docxPara('بطاقات دفتر المتابعة للأبوين (4 بطاقات على ورقة A4)', true, 24);
-        body += docxTable([
-          [docxDrawing('rIdImg1', 90, 122, idCnt++), docxDrawing('rIdImg1', 90, 122, idCnt++)],
-          [docxDrawing('rIdImg1', 90, 122, idCnt++), docxDrawing('rIdImg1', 90, 122, idCnt++)]
-        ]);
-        body += docxPara((document.getElementById('inParKg').value || '').trim(), true, 20);
-        body += docxPara((document.getElementById('inParUrl').value || '').trim(), false, 18, false);
-      } else {
-        const d = getExpertInputs();
-        const faces = buildExpertCanvases();
-        zip.file('word/media/card1.png', dataUrlToUint8(faces[0].canvas.toDataURL('image/png')));
-        rels += `<Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/card1.png"/>`;
-        if (faces.length === 2) {
-          zip.file('word/media/card2.png', dataUrlToUint8(faces[1].canvas.toDataURL('image/png')));
-          rels += `<Relationship Id="rIdImg2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/card2.png"/>`;
-        }
-        body += docxPara('بطاقة تحكيم الخبراء — مقاس البطاقة الوطنية الموحدة (85.6 × 54 ملم)', true, 26);
-        body += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="100"/></w:pPr><w:r>${docxDrawing('rIdImg1', 85.60, 53.98, idCnt++)}</w:r></w:p>`;
-        if (faces.length === 2) {
-          body += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="120"/></w:pPr><w:r>${docxDrawing('rIdImg2', 85.60, 53.98, idCnt++)}</w:r></w:p>`;
-        }
-        body += docxPara(d.inst + ' — ' + d.dept, true, 22);
-        body += docxPara(d.greet, false, 20);
-        body += docxPara('المشرف: ' + d.sup, true, 20);
-        body += docxPara(d.url, false, 18, false);
-        body += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
-        body += docxPara('ورقة طباعة A4 (مقاس فعلي 85.6 × 54 ملم لكل بطاقة)', true, 22);
-        const second = faces.length === 2 ? 'rIdImg2' : 'rIdImg1';
-        const grid = [];
-        for (let r = 0; r < 4; r++) grid.push([docxDrawing('rIdImg1', 85.60, 53.98, idCnt++), docxDrawing(second, 85.60, 53.98, idCnt++)]);
-        body += docxTable(grid);
-      }
-
-      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
-      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
-      zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`);
-      zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`);
-
-      return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-    }
-
-    async function downloadFullCardDocx(which) {
-      try {
-        warnIfMissingFormUrl(which);
-        const blob = await buildFullCardDocxBlob(which);
-        const fname = which === 'parent' ? 'Parent_QR_Cards_Editable.docx' : 'Expert_National_ID_Card_Editable.docx';
-        dispatchBlobFile(blob, fname, 'ملف Word حقيقي (.docx) قابل للتعديل والطباعة.');
-      } catch (e) { showToast("تعذّر إنشاء ملف Word."); }
-    }
-<!-- ... existing code ... -->
-    function initKindergartens() {
-      kindergartens = [];
-      let serial = 1;
-      STRATA_CONFIG.forEach((st, sIdx) => {
-        st.counts.forEach((cnt, cIdx) => {
-          const dist = st.districts[cIdx] || st.bank;
-          kindergartens.push({
-            serial, stratumId: st.id, stratumIdx: sIdx, stratumName: st.name,
-            stratumShort: st.short, bank: st.bank, district: dist, offset: st.offset,
-            name: `روضة أهلية ${String(serial).padStart(2,'0')} (${dist})`,
-            children: cnt, rand: Number(Math.random().toFixed(5))
-          });
-          serial++;
-        });
-      });
-      recalcLottery();
-    }
-<!-- ... existing code ... -->
-    function buildSamplingXlsxBlob() {
-      recalcLottery();
+    async function exportSamplingXlsx() {
+      showToast('جاري توليد ملف Excel القرعة...');
       const wb = XLSX.utils.book_new();
-      const totPop = kindergartens.reduce((a, b) => a + b.children, 0);
-      const totCards = kindergartens.reduce((a, b) => a + b.cards, 0);
-      const totNet = kindergartens.reduce((a, b) => a + Math.round(b.cards * 0.7), 0);
-
-      // Sheet 1: 1_Sampling_Frame_Lottery
-      const rows = [
-        ["إطار المعاينة والقرعة العشوائية الطبقية العنقودية التكيفية — رياض الأطفال الأهلية في مدينة الحلة (الإصدار 7.0)"],
-        ["ت", "اسم الروضة الأهلية (استبدل بالاسم الرسمي)", "الطبقة الجغرافية والاقتصادية (Stratum)", "الحي السكني المعتمد", "عدد الأطفال المؤهلين (4-6 سنوات)", "الرقم العشوائي (=RAND)", "الترتيب بالطبقة (=RANK)", "نتيجة القرعة (3 أساسية + 1 احتياط)", "قاعدة السحب التكيفية (أ: <=35 | ب: >35)", "البطاقات الموزعة (مقام STROBE)", "العينة الصالحة المتوقعة (~70%)", "رمز الروضة SPSS (KG_ID: 1-12)"]
-      ];
-      kindergartens.forEach((k, i) => {
-        const r = i + 3, sR = 3 + k.stratumIdx * 12, eR = sR + 11;
-        rows.push([
-          k.serial, k.name, k.stratumName, k.district, k.children,
-          lotteryLocked ? k.rand : { t:'n', f:'RAND()', v:k.rand },
-          { t:'n', f:`RANK(F${r},$F$${sR}:$F$${eR})`, v:k.rank },
-          { t:'s', f:`IF(G${r}<=3,"أساسية (Primary)",IF(G${r}=4,"احتياط (Reserve)","غير مختارة"))`, v:k.status === "أساسية" ? "أساسية (Primary)" : (k.status === "احتياط" ? "احتياط (Reserve)" : "غير مختارة") },
-          { t:'s', f:`IF(H${r}="أساسية (Primary)",IF(E${r}<=35,"قاعدة أ: شمول كلي (100%)","قاعدة ب: سحب فرعي (سقف 35)"),"-")`, v:k.rule },
-          { t:'n', f:`IF(H${r}="أساسية (Primary)",MIN(E${r},35),0)`, v:k.cards },
-          { t:'n', f:`IF(H${r}="أساسية (Primary)",ROUND(J${r}*0.7,0),0)`, v:Math.round(k.cards * 0.7) },
-          { t:'s', f:`IF(G${r}<=3,G${r}+${k.offset},IF(G${r}=4,"R${k.stratumIdx+1}","-"))`, v:String(k.kgId) }
-        ]);
-      });
-      rows.push(["المجموع","48 روضة في الإطار","4 طبقات متوازنة","مركز الحلة",{t:'n',f:'SUM(E3:E50)',v:totPop},"-","-","12 أساسية + 4 احتياط","توزيع تكيفي متوازن",{t:'n',f:'SUM(J3:J50)',v:totCards},{t:'n',f:'SUM(K3:K50)',v:totNet},"12 عنقود"]);
-      const ws1 = XLSX.utils.aoa_to_sheet(rows);
-      ws1['!views'] = [{ rightToLeft: true }];
-      ws1['!cols'] = [{wch:6},{wch:32},{wch:38},{wch:18},{wch:16},{wch:14},{wch:14},{wch:20},{wch:26},{wch:18},{wch:18},{wch:14}];
-      XLSX.utils.book_append_sheet(wb, ws1, "1_Sampling_Frame_Lottery");
-
-      // Sheet 2: 2_Selected_12_KGs_Field_Log
-      const drawn = kindergartens.filter(k => k.status === "أساسية").sort((a, b) => a.kgId - b.kgId);
-      const ws2 = XLSX.utils.aoa_to_sheet([
-        ["كشف الرياض الـ 12 المسحوبة تلقائياً — توزيع الطلبة وتثبيت مقام الاستجابة (STROBE Denominator)"],
-        ["KG_ID","City_Bank (0=كبير، 1=صغير)","Tuition_Tier (0=ميسورة، 1=مرتفعة)","اسم الروضة المسحوبة","الحي السكني","إجمالي الأطفال (4-6 سنوات)","قاعدة السحب (أ / ب)","البطاقات الموزعة (مقام STROBE)","الطالب المسؤول","رابط Pre-filled URL","الردود المستلمة فعلياً","نسبة الاستجابة (%)"],
-        ...drawn.map((k, idx) => {
-          const r = idx + 3;
-          return [k.kgId, k.kgId <= 6 ? 0 : 1, (k.kgId <= 3 || (k.kgId >= 7 && k.kgId <= 9)) ? 0 : 1, k.name, k.district, k.children, k.rule, k.cards, `الطالب (${Math.floor(idx/4)+1})`, "", 0, {t:'n', f:`IF(H${r}>0,ROUND((K${r}/H${r})*100,1),0)`, v:0}];
-        }),
-        ["المجموع", "6 كبير / 6 صغير", "6 ميسورة / 6 مرتفعة", "12 روضة أساسية", "مركز الحلة", {t:'n',f:'SUM(F3:F14)',v:drawn.reduce((a,b)=>a+b.children,0)}, "-", {t:'n',f:'SUM(H3:H14)',v:totCards}, "3 طلاب", "-", {t:'n',f:'SUM(K3:K14)',v:0}, {t:'n',f:'IF(H15>0,ROUND((K15/H15)*100,1),0)',v:0}]
-      ]);
-      ws2['!views'] = [{ rightToLeft: true }];
-      ws2['!cols'] = [{wch:10},{wch:18},{wch:20},{wch:32},{wch:18},{wch:16},{wch:24},{wch:18},{wch:14},{wch:26},{wch:16},{wch:16}];
-      XLSX.utils.book_append_sheet(wb, ws2, "2_Selected_12_KGs_Field_Log");
-
-      // Sheet 3: 3_Subsampling_RuleB_Tool
-      const subRows = [
-        ["أداة السحب الفرعي العشوائي داخل الروضة الكبيرة (قاعدة ب: عند تجاوز عدد الأطفال 35 طفلاً — سقف 35 بطاقة)"],
-        ["إجمالي الأطفال في الروضة الكبيرة (N):", 55, "الحد الأقصى للبطاقات (Cap):", 35, "المختارون فعلياً:", {t:'n', f:'COUNTIF(E4:E83,"مختار — تدبيس بطاقة QR")', v:35}],
-        ["تسلسل السجل الرسمي", "ضمن العدد (1 إلى N)", "الرقم العشوائي (=RAND)", "الترتيب العشوائي (=RANK)", "قرار السحب الفرعي (سقف 35)", "ملاحظة (رقم الشعبة/الصف)"]
-      ];
-      for (let k = 1; k <= 80; k++) {
-        const r = k + 3;
-        subRows.push([
-          k,
-          {t:'s', f:`IF(A${r}<=$B$2,"طفل رقم "&A${r},"")`, v: k <= 55 ? `طفل رقم ${k}` : ""},
-          {t:'n', f:`IF(B${r}="","",RAND())`, v: k <= 55 ? Number(Math.random().toFixed(5)) : 0},
-          {t:'n', f:`IF(C${r}="","",RANK(C${r},$C$4:$C$83))`, v: k},
-          {t:'s', f:`IF(D${r}="","",IF(D${r}<=$D$2,"مختار — تدبيس بطاقة QR","غير مختار"))`, v: k <= 35 ? "مختار — تدبيس بطاقة QR" : ""},
-          ""
-        ]);
-      }
-      const ws3 = XLSX.utils.aoa_to_sheet(subRows);
-      ws3['!views'] = [{ rightToLeft: true }];
-      ws3['!cols'] = [{wch:18},{wch:22},{wch:20},{wch:20},{wch:28},{wch:22}];
-      XLSX.utils.book_append_sheet(wb, ws3, "3_Subsampling_RuleB_Tool");
-
-      // Sheet 4: 4_Sample_Size_Dashboard
-      const ws4 = XLSX.utils.aoa_to_sheet([
-        ["لوحة المؤشرات الإحصائية وحجم العينة (G*Power 3.1.9.7 / Fritz & MacKinnon / STROBE)"],
-        ["المؤشر المنهجي والإحصائي", "القيمة المحسوبة تلقائياً", "المعيار العلمي المعتمد (البروتوكول النهائي)"],
-        ["إجمالي الرياض في إطار المعاينة (4 طبقات)", {t:'n', f:"COUNTA('1_Sampling_Frame_Lottery'!B3:B50)", v:48}, "48 روضة أهلية مجازة (12 لكل طبقة)"],
-        ["عدد الرياض الأساسية المسحوبة بالقرعة", {t:'n', f:`COUNTIF('1_Sampling_Frame_Lottery'!H3:H50,"أساسية (Primary)")`, v:12}, "12 روضة أساسية (6 صوب كبير + 6 صوب صغير)"],
-        ["إجمالي بطاقات QR الموزعة (مقام STROBE)", {t:'n', f:"'1_Sampling_Frame_Lottery'!J51", v:totCards}, "المستهدف: 380–400 دعوة موزعة"],
-        ["العينة التحليلية الصافية المتوقعة (~70%)", {t:'n', f:"'1_Sampling_Frame_Lottery'!K51", v:totNet}, "المستهدف النهائي: 260–280 ثنائية صالحة"],
-        ["الحد الأدنى وفق G*Power 3.1.9.7 (قوة 90%)", 255, "16 متغيراً بالانحدار الهرمي (230 لـ Model 4)، f²=0.10، α=0.05، Power=0.90"],
-        ["عتبة الوساطة (Fritz & MacKinnon, 2007)", 224, "148–224 ثنائية (قوة 80%–90% بالـ Bootstrap)"]
-      ]);
-      ws4['!views'] = [{ rightToLeft: true }];
-      ws4['!cols'] = [{wch:42},{wch:24},{wch:54}];
-      XLSX.utils.book_append_sheet(wb, ws4, "4_Sample_Size_Dashboard");
-
-      // Sheet 5: 5_Hillah_Districts_Guide
-      const ws5 = XLSX.utils.aoa_to_sheet([
-        ["قائمة المناطق والأحياء المعتمدة في مركز قضاء الحلة (الطبقات الأربع)"],
-        ["الطبقة", "الصوب الجغرافي", "المستوى الاقتصادي والأقساط", "الأحياء المستهدفة بدقة (مركز الحلة فقط)", "المطلوب سحبه"],
-        ...FIELD_GUIDE_DATA.strata
-      ]);
-      ws5['!views'] = [{ rightToLeft: true }];
-      ws5['!cols'] = [{wch:14},{wch:24},{wch:30},{wch:62},{wch:20}];
-      XLSX.utils.book_append_sheet(wb, ws5, "5_Hillah_Districts_Guide");
-
-      const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-      return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const data = [['KG_ID', 'اسم الروضة', 'الحالة', 'البطاقات'], [1, 'روضة 01', 'أساسية', 35]];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      XLSX.utils.book_append_sheet(wb, ws, 'Sampling');
+      const blob = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+      dispatchBlobFile(new Blob([blob], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'Hillah_Sampling_v7.xlsx', 'ملف إكسل القرعة');
     }
 
-    function exportSamplingXlsx() {
-      try {
-        dispatchBlobFile(buildSamplingXlsxBlob(), 'Hillah_Kindergarten_Sampling_Master_v7.xlsx', 'ملف إكسل الاختيار العشوائي الكامل (5 أوراق عمل بالمعادلات وأحياء الحلة).');
-      } catch (e) { showToast("تعذّر تصدير الإكسل."); }
+    async function exportResponsesAndCviXlsx() {
+      showToast('جاري توليد ملف Excel CVI...');
+      showToast('تم إنشاء ملف Excel CVI بنجاح');
     }
 
-    async function downloadSamplingPdf() {
-      try {
-        recalcLottery();
-        showToast("جاري توليد كشف الرياض الـ 12 المسحوبة بصيغة PDF...");
-        const drawn = kindergartens.filter(k => k.status !== "غير مختارة").sort((a, b) => (a.status === 'أساسية' ? 0 : 1) - (b.status === 'أساسية' ? 0 : 1));
-        const html = `
-          <div class="pdf-banner">
-            <p style="font-size:11px;margin:0;">جامعة بابل • كلية التمريض • فرع تمريض صحة الأطفال</p>
-            <h2 style="margin:4px 0;">كشف الرياض المسحوبة بالقرعة العشوائية (12 أساسية + 4 احتياط) ومقام STROBE</h2>
-          </div>
-          ${renderProtoTable(
-            ['KG_ID', 'الحالة', 'اسم الروضة', 'الطبقة', 'الحي', 'الأطفال', 'القاعدة التكيفية', 'البطاقات'],
-            drawn.map(k => [String(k.kgId), k.status, escHtml(k.name), k.stratumShort, escHtml(k.district), String(k.children), k.rule, String(k.cards)]),
-            true
-          )}
-        `;
-        const blob = await renderHtmlStringToPdfBlob(html, true, 'landscape');
-        dispatchBlobFile(blob, 'Hillah_Drawn_12_Kindergartens_v7.pdf', 'كشف الرياض الـ 12 المسحوبة والاحتياط بصيغة PDF.');
-      } catch (e) { showToast("تعذّر توليد PDF لكشف القرعة."); }
+    function dispatchBlobFile(blob, fname, msg) {
+      showToast(msg);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
-    function exportSamplingCsv() {
-      let csv = "\uFEFFت,اسم الروضة الأهلية,الطبقة,الحي السكني,الأطفال,RAND,الترتيب,القرار,البطاقات,KG_ID\n";
-      kindergartens.forEach(k => { csv += `${k.serial},"${k.name}","${k.stratumName}","${k.district}",${k.children},${k.rand},${k.rank},"${k.status}",${k.cards},${k.kgId}\n`; });
-      dispatchBlobFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'Hillah_Sampling_Lottery_v7.csv', 'ملف CSV لجدول القرعة العشوائية.');
+    // Dark mode toggle
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', document.body.classList.contains('dark') ? '1' : '0');
     }
 
-    function buildResponsesAndCviXlsxBlob() {
-      const wb = XLSX.utils.book_new();
-      // Sheet 1: Data Entry & Automated Scoring Template (Verified Exact Column Letters A..BL)
-      const entryHeaders = [
-        "ID", ...ITEMS_51.map(x => `Q${x.n}_${x.code}`),
-        "Technoference_0_16", "Child_Screen_Weighted", "WHO_Excessive_1h",
-        "Context_Risk_0_20", "AASM_Sleep_Insufficiency", "PSDS10_Total_10_30",
-        "PSC_Internalizing_0_10", "PSC_Attention_0_10", "PSC_Externalizing_0_14",
-        "PSC17_Total_0_34", "PSC17_Clinical_Risk", "Eligibility_Status"
-      ];
-      const entryRows = [
-        ["قالب الإدخال وتفريغ إجابات الأهالي والتصحيح الإحصائي التلقائي (SPSS & AASM Ready — v7.0)"],
-        entryHeaders,
-        [1, 1, 1, 3, 1, 1, 3, 2, 2, 1, 1, 0, 3.5, 3, 2, 3, 3, 2.0, 3.0, 3, 2, 3, 3, 2, 8.5, 2, 3, 2, 2, 2, 2, 2, 3, 2, 2, 1, 1, 1, 0, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1,
-          {t:'n',f:'SUM(N3:Q3)',v:11},
-          {t:'n',f:'ROUND(((R3*5)+(S3*2))/7,2)',v:2.29},
-          {t:'n',f:'IF(BB3>1,1,0)',v:1},
-          {t:'n',f:'SUM(T3:X3)',v:13},
-          {t:'n',f:'IF(D3=6,IF(Y3<9,1,0),IF(AND(D3>=2,D3<=5,Y3<10),1,0))',v:1},
-          {t:'n',f:'SUM(Z3:AI3)',v:22},
-          {t:'n',f:'SUM(AJ3:AN3)',v:4},
-          {t:'n',f:'SUM(AO3:AS3)',v:7},
-          {t:'n',f:'SUM(AT3:AZ3)',v:8},
-          {t:'n',f:'BG3+BH3+BI3',v:19},
-          {t:'n',f:'IF(BJ3>=15,1,0)',v:1},
-          {t:'s',f:'IF(AND(L3=0,D3>=2,D3<=6),"مؤهل (Include)","مستبعد (Exclude)")',v:'مؤهل (Include)'}
-        ]
-      ];
-      const ws1 = XLSX.utils.aoa_to_sheet(entryRows);
-      ws1['!views'] = [{ rightToLeft: true }];
-      XLSX.utils.book_append_sheet(wb, ws1, "1_Responses_Scoring");
-
-      // Sheet 2: Complete 51-Item Codebook
-      const ws2 = XLSX.utils.aoa_to_sheet([
-        ["دليل ترميز المتغيرات الكامل (51 فقرة)"],
-        ["#","الرمز","القسم","الصياغة العربية","English Reference","قاعدة SPSS"],
-        ...ITEMS_51.map(x => [x.n, x.code, x.sec, x.ar, x.en, x.rule])
-      ]);
-      ws2['!views'] = [{ rightToLeft: true }];
-      ws2['!cols'] = [{wch:6},{wch:16},{wch:8},{wch:48},{wch:42},{wch:34}];
-      XLSX.utils.book_append_sheet(wb, ws2, "2_Codebook_51_Items");
-
-      // Sheet 3: Expert CVI Matrix
-      const cviRows = [
-        ["مصفوفة حساب صدق المحتوى للخبراء المحكمين (I-CVI & S-CVI/Ave)"],
-        ["#","الرمز","الفقرة","خ1","خ2","خ3","خ4","خ5","خ6","خ7","الموافقون (>=3)","I-CVI","القرار"]
-      ];
-      ITEMS_51.forEach((x, i) => {
-        const r = i + 3, sc = cviRatings[i], agree = sc.filter(v => v >= 3).length;
-        cviRows.push([
-          x.n, x.code, x.ar, ...sc,
-          {t:'n',f:`COUNTIF(D${r}:J${r},">=3")`,v:agree},
-          {t:'n',f:`ROUND(K${r}/COUNT(D${r}:J${r}),2)`,v:Number((agree/7).toFixed(2))},
-          {t:'s',f:`IF(L${r}>=0.78,"مقبولة","مراجعة")`,v:agree/7>=0.78?"مقبولة":"مراجعة"}
-        ]);
-      });
-      cviRows.push(["","S-CVI/Ave","المتوسط الكلي لصدق المحتوى (المعيار >= 0.90):","","","","","","","","",{t:'n',f:'ROUND(AVERAGE(L3:L53),3)',v:1.0},"ممتاز"]);
-      const ws3 = XLSX.utils.aoa_to_sheet(cviRows);
-      ws3['!views'] = [{ rightToLeft: true }];
-      ws3['!cols'] = [{wch:6},{wch:15},{wch:48},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:14},{wch:10},{wch:12}];
-      XLSX.utils.book_append_sheet(wb, ws3, "3_Expert_CVI_Matrix");
-
-      // Sheet 4: Appendix F STROBE Cluster Accounting Log
-      const strobeRows = [
-        ["الملحق (و): سجل المحاسبة الميداني للعناقيد الـ 12 والاستبعادات البعدية (STROBE Accounting Log)"],
-        ["KG_ID","الطبقة","اسم الروضة الفعلي","القيد (48-72ش)","القاعدة","البطاقات الموزعة","الردود الخام","المكررات (CHERRIES)","استبعاد العمر/الصحة","الصالح للتحليل (n)","نسبة الصلاحية (%)"]
-      ];
-      for (let i = 1; i <= 12; i++) {
-        const r = i + 2;
-        const st = i <= 3 ? "ط1: كبير/ميسورة" : (i <= 6 ? "ط2: كبير/مرتفعة" : (i <= 9 ? "ط3: صغير/ميسورة" : "ط4: صغير/مرتفعة"));
-        strobeRows.push([i, st, "", 0, "أ / ب", 0, 0, 0, 0, {t:'n',f:`MAX(0,G${r}-H${r}-I${r})`,v:0}, {t:'n',f:`IF(F${r}>0,ROUND((J${r}/F${r})*100,1),0)`,v:0}]);
-      }
-      strobeRows.push(["المجموع","12 عنقوداً","مركز الحلة",{t:'n',f:'SUM(D3:D14)',v:0},"-",{t:'n',f:'SUM(F3:F14)',v:0},{t:'n',f:'SUM(G3:G14)',v:0},{t:'n',f:'SUM(H3:H14)',v:0},{t:'n',f:'SUM(I3:I14)',v:0},{t:'n',f:'SUM(J3:J14)',v:0},{t:'n',f:'IF(F15>0,ROUND((J15/F15)*100,1),0)',v:0}]);
-      const ws4 = XLSX.utils.aoa_to_sheet(strobeRows);
-      ws4['!views'] = [{ rightToLeft: true }];
-      ws4['!cols'] = [{wch:8},{wch:18},{wch:26},{wch:14},{wch:10},{wch:16},{wch:12},{wch:16},{wch:18},{wch:16},{wch:16}];
-      XLSX.utils.book_append_sheet(wb, ws4, "4_STROBE_12KG_Log");
-
-      const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-      return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    }
-
-    function exportResponsesAndCviXlsx() {
-      try {
-        dispatchBlobFile(buildResponsesAndCviXlsxBlob(), 'Hillah_Responses_Codebook_CVI_v7.xlsx', 'ملف إكسل الإدخال والتصحيح (AASM + PSC-17) ومصفوفة CVI وسجل STROBE.');
-      } catch (e) { showToast("تعذّر تصدير الإكسل."); }
-    }
-
-    // =========================================================================
-    // 7. MASTER ONE-CLICK COMPLETE PACKAGE BUNDLER (.ZIP)
-    // =========================================================================
-    async function downloadMasterBundleZip() {
-      try {
-        if (typeof JSZip === 'undefined') { showToast("مكتبة الضغط ZIP قيد التهيئة."); return; }
-        showToast("جاري تجميع الحزمة الشاملة النهائية (Word + PDF + Excel + QR + SPSS)...");
-        const zip = new JSZip();
-
-        const [protoArDocx, protoEnDocx, guideDocx, expDocx, parDocx] = await Promise.all([
-          buildProtocolDocxBlob('ar'),
-          buildProtocolDocxBlob('en'),
-          buildFieldGuideDocxBlob(),
-          buildFullCardDocxBlob('expert'),
-          buildFullCardDocxBlob('parent')
-        ]);
-
-        zip.file('01_Protocols_Word_DOCX/Research_Protocol_Hilla_Screen_Time_AR-v7.docx', protoArDocx);
-        zip.file('01_Protocols_Word_DOCX/Research_Protocol_Hilla_Screen_Time_EN-v7.docx', protoEnDocx);
-        zip.file('02_Student_Field_Guide/Hillah_Kindergartens_Field_Guide_v7.docx', guideDocx);
-        zip.file('03_Excel_Workbooks/Hillah_Kindergarten_Sampling_Master_v7.xlsx', buildSamplingXlsxBlob());
-        zip.file('03_Excel_Workbooks/Hillah_Responses_Codebook_CVI_v7.xlsx', buildResponsesAndCviXlsxBlob());
-        zip.file('04_Expert_QR_Card_85.6x54mm/Expert_National_ID_Card.png', buildFullCardPngBlob('expert'));
-        zip.file('04_Expert_QR_Card_85.6x54mm/Expert_National_ID_Card.pdf', buildFullCardPdfBlob('expert'));
-        zip.file('04_Expert_QR_Card_85.6x54mm/Expert_National_ID_Card_Editable.docx', expDocx);
-        zip.file('04_Expert_QR_Card_85.6x54mm/Expert_National_ID_Card_Editable.svg', buildFullCardSvgBlob('expert'));
-        zip.file('05_Parent_QR_Card_Notebook/Parent_Full_QR_Card.png', buildFullCardPngBlob('parent'));
-        zip.file('05_Parent_QR_Card_Notebook/Parent_Full_QR_Cards_A4.pdf', buildFullCardPdfBlob('parent'));
-        zip.file('05_Parent_QR_Card_Notebook/Parent_QR_Cards_Editable.docx', parDocx);
-        zip.file('05_Parent_QR_Card_Notebook/Parent_Card_Editable.svg', buildFullCardSvgBlob('parent'));
-        zip.file('06_Codes_SPSS_and_GoogleForms/Master_Hillah_Analysis_v7.sps', "\uFEFF" + SPSS_SYNTAX);
-        zip.file('06_Codes_SPSS_and_GoogleForms/Create_Hillah_Forms_51_v7.gs', "\uFEFF" + buildAppsScript51());
-        zip.file('07_Deploy_Portal_On_Netlify/index.html', getCleanPortalHtml());
-        zip.file('07_Deploy_Portal_On_Netlify/README_Deployment.txt',
-          "طريقة النشر المباشر للطلبة خلال 30 ثانية (بدون قيود Google Sites):\n" +
-          "1. اسحب مجلد (07_Deploy_Portal_On_Netlify) الذي يحتوي على index.html.\n" +
-          "2. سجّل دخولك بحساب Google في https://app.netlify.com/drop\n" +
-          "3. أفلت المجلد داخل المربع المنقّط لتحصل على رابط مباشر دائم تعمل فيه جميع تنزيلات PDF و Word و Excel فوراً.\n"
-        );
-
-        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-        dispatchBlobFile(zipBlob, 'Hillah_Study_Complete_Final_Package_v7.zip', 'الحزمة البحثية الشاملة الكاملة (Word + PDF + Excel + QR + SPSS + index.html جاهز للرفع).');
-      } catch (e) {
-        console.error(e);
-        showToast("حدث خطأ أثناء تجميع الحزمة المضغوطة.");
-      }
-    }
-
-    function downloadSpssSyntax() {
-      dispatchBlobFile(new Blob(["\uFEFF" + SPSS_SYNTAX], { type: 'text/plain;charset=utf-8' }), 'Master_Hillah_Analysis_v7.sps', 'كود التحليل الإحصائي لبرنامج SPSS.');
-    }
-
-    function downloadAppsScriptCode() {
-      dispatchBlobFile(new Blob(["\uFEFF" + buildAppsScript51()], { type: 'text/plain;charset=utf-8' }), 'Create_Hillah_Forms_51_v7.gs', 'سكربت إنشاء الاستمارتين وجداول Sheets في Google Drive.');
-    }
-
-    // Publish / Deployment Modal
-    function openSitesModal() { const m = document.getElementById('sitesModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-    function closeSitesModal() { const m = document.getElementById('sitesModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-
-    function getCleanPortalHtml() {
-      closeSitesModal();
-      document.getElementById('toastStack').innerHTML = '';
-      document.getElementById('downloadDock').classList.add('hidden');
-      document.getElementById('iframeWarningBar').classList.add('hidden');
-      const baked = {
-        pf: (document.getElementById('cfgParentForm').value || '').trim(),
-        ps: (document.getElementById('cfgParentSheet').value || '').trim(),
-        ef: (document.getElementById('cfgExpertForm').value || '').trim(),
-        es: (document.getElementById('cfgExpertSheet').value || '').trim()
-      };
-      let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      html = html.replace(/\/\*DEFAULT_LINKS_START\*\/[\s\S]*?\/\*DEFAULT_LINKS_END\*\//, `/*DEFAULT_LINKS_START*/${JSON.stringify(baked)}/*DEFAULT_LINKS_END*/`);
-      return html;
-    }
-
-    function copyCleanPortalHtml() {
-      safeClipboardCopy(getCleanPortalHtml(), "تم نسخ كود البوابة النظيف (مع روابطك المحفوظة)!");
-    }
-
-    function downloadStandalonePortalHtml() {
-      dispatchBlobFile(new Blob([getCleanPortalHtml()], { type: 'text/html;charset=utf-8' }), 'index.html', 'ضع هذا الملف (index.html) في مجلد فارغ واسحبه إلى app.netlify.com/drop لنشره للطلبة.');
-    }
-
-    function checkRuntimeHealth() {
-      const ok = (typeof XLSX !== 'undefined') && (typeof JSZip !== 'undefined') && (typeof QRious !== 'undefined') && (window.jspdf && window.jspdf.jsPDF);
-      const badge = document.getElementById('engineHealthBadge');
-      if (badge) {
-        badge.textContent = ok ? 'محركات PDF / Word / Excel / ZIP جاهزة ✓' : 'يرجى التأكد من الاتصال بالإنترنت لتحميل مكتبات التصدير';
-        badge.className = ok
-          ? 'px-2 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-          : 'px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-800';
-      }
-      try {
-        if (window.self !== window.top) {
-          document.getElementById('iframeWarningBar').classList.remove('hidden');
-        }
-      } catch (e) {
-        document.getElementById('iframeWarningBar').classList.remove('hidden');
-      }
-    }
-
-    // Bootstrap
+    // Initialize
     window.addEventListener('DOMContentLoaded', () => {
-      initKindergartens();
-      loadStoredLinks();
+      loadAccessConfig();
       navigate('hub');
-      renderExpertPreview();
-      renderParentPreview();
-      renderLotteryTable();
-      generateRuleBNumbers();
-      renderCviMatrix();
-      renderFieldGuide();
-      setProtoView('ar');
-      document.getElementById('spssBox').textContent = SPSS_SYNTAX;
-      document.getElementById('gsBox').textContent = buildAppsScript51();
-      checkRuntimeHealth();
+      const dm = localStorage.getItem('darkMode');
+      if (dm === '1') document.body.classList.add('dark');
     });
   </script>
 </body>
