@@ -1,42 +1,31 @@
 {
   "portalActive": true,
+  "version": "7.0",
+  "study": {
+    "titleAr": "وقت التعرض للشاشات لدى الوالدين والطفل",
+    "titleEn": "Parental and Child Screen Time Exposure",
+    "supervisor": "أ.د. مصطفى علي الشمري",
+    "institution": "جامعة بابل - كلية التمريض - فرع تمريض صحة الأطفال",
+    "driveFolder": "https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB"
+  },
   "roles": {
     "supervisor": {
       "label": "المشرف",
       "passcode": "7391",
-      "sections": [
-        "fieldguide",
-        "sampling",
-        "parent-card",
-        "parent-form",
-        "protocol",
-        "expert-form",
-        "expert-card",
-        "cvi",
-        "spss",
-        "apps-script",
-        "link-editor",
-        "package"
-      ]
+      "pages": ["hub", "fieldguide", "protocol", "excel", "cards"],
+      "cards": ["parent", "expert"]
     },
     "student": {
       "label": "الطلبة",
       "passcode": "2046",
-      "sections": [
-        "fieldguide",
-        "sampling",
-        "parent-card",
-        "parent-form"
-      ]
+      "pages": ["hub", "fieldguide", "excel", "cards"],
+      "cards": ["parent"]
     },
     "expert": {
       "label": "المحكمون",
       "passcode": "8153",
-      "sections": [
-        "protocol",
-        "expert-form",
-        "expert-card"
-      ]
+      "pages": ["hub", "protocol", "cards"],
+      "cards": ["expert"]
     }
   }
 }

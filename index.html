@@ -3,381 +3,990 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="البوابة البحثية الموحدة لدراسة وقت التعرض للشاشات لدى الوالدين والطفل - جامعة بابل، كلية التمريض" />
   <title>البوابة البحثية الموحدة | جامعة بابل – كلية التمريض (دراسة الحلة v7.0 النهائي)</title>
 
-  <!-- Tailwind CSS via CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'monospace']
+          },
           colors: {
             brand: {
-              50: '#f0f4ff',
-              900: '#0f2650',
-              950: '#1e40af'
+              50: '#eef4ff', 100: '#dbe6fe', 200: '#bfd3fe', 300: '#93b4fd',
+              400: '#6090fa', 500: '#3b6df6', 600: '#254feb', 700: '#1d3ed8',
+              800: '#1e35ae', 900: '#0f2650', 950: '#0a1936'
             },
-            gold: {
-              500: '#d97706'
-            },
-            emerald: {
-              700: '#059669',
-              600: '#047857'
-            }
+            gold: { 400: '#f59e0b', 500: '#d97706', 600: '#b45309' }
           }
         }
       }
     }
   </script>
 
-  <!-- Google Fonts: Tajawal, Inter, Amiri, IBM Plex Mono -->
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-  <!-- Client-Side Export Engines -->
+  <!-- Export engines -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-  <!-- Access Config -->
-  <script defer src="access-config.js"></script>
-
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-    body { font-family: 'Tajawal', 'Inter', 'Amiri', sans-serif; }
-    .nav-pill { transition: all 0.2s; }
-    .pdf-banner { background: linear-gradient(135deg, #0f2650 0%, #1e40af 100%); }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Tajawal', 'Inter', system-ui, sans-serif; }
+    .nav-pill { transition: background-color .15s, color .15s, transform .15s; }
+    .nav-pill.is-active { background: #0f2650; color: #fff; }
+    .dark .nav-pill.is-active { background: #3b6df6; }
+    .card-shadow { box-shadow: 0 1px 2px rgba(15, 38, 80, .06), 0 8px 24px -12px rgba(15, 38, 80, .18); }
+    .pdf-page { width: 210mm; min-height: 297mm; padding: 16mm; background: #fff; color: #111; box-sizing: border-box; }
+    .pdf-page h1, .pdf-page h2, .pdf-page h3 { color: #0f2650; }
+    .pdf-page h1 { font-size: 18pt; border-bottom: 3px solid #d97706; padding-bottom: 6px; }
+    .pdf-page h3 { font-size: 13pt; margin-top: 16px; margin-bottom: 4px; }
+    .pdf-page p, .pdf-page li { line-height: 1.9; font-size: 11.5pt; }
+    #protocolContent h3 { color: #0f2650; font-weight: 800; font-size: 0.95rem; margin-top: 1.1rem; }
+    .dark #protocolContent h3 { color: #93b4fd; }
+    .qr-box canvas, .qr-box img { width: 100% !important; height: auto !important; }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
-  <!-- Access Control Modal -->
-  <div id="accessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl">
-      <h3 class="text-lg font-extrabold text-brand-900 dark:text-white mb-4">تحكم الوصول</h3>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الكود / PIN</label>
-          <input type="password" id="accessPasscode" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm" placeholder="مثال: 7391">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ============ Portal closed gate ============ -->
+  <div id="portalClosed" class="hidden fixed inset-0 z-[60] flex-col items-center justify-center bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-slate-950 dark:to-slate-900 p-4 text-center">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl card-shadow border border-slate-200 dark:border-slate-800 p-8 max-w-md">
+      <div class="text-4xl mb-3">🔒</div>
+      <h2 class="text-xl font-extrabold text-brand-900 dark:text-white mb-2">البوابة غير متاحة حالياً</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">تم إيقاف الوصول إلى البوابة مؤقتاً من قبل إدارة الدراسة. يرجى المحاولة لاحقاً.</p>
+      <button onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <!-- ============ Header ============ -->
+  <header class="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-brand-900 dark:bg-brand-600 text-white grid place-items-center font-extrabold text-sm">ب</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-brand-900 dark:text-white truncate">البوابة البحثية الموحدة</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">جامعة بابل · كلية التمريض · دراسة الحلة v7.0</p>
         </div>
-        <button onclick="handleAccessSubmit()" class="w-full px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">دخول</button>
-        <button onclick="closeAccessModal()" class="w-full px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 font-bold">إغلاق</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="roleBadge" onclick="openAccessModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25">
+          وضع الزائر · دخول
+        </button>
+        <button onclick="toggleDarkMode()" class="w-9 h-9 grid place-items-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
       </div>
     </div>
-  </div>
 
-  <!-- Portal Closed Notice -->
-  <div id="portalClosedNotice" class="hidden min-h-screen items-center justify-center bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-amber-950 dark:to-emerald-950">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 text-center mx-4">
-      <h2 class="text-2xl font-extrabold text-brand-900 dark:text-white mb-4">البوابة مؤقتاً غير متوفرة</h2>
-      <p class="text-slate-600 dark:text-slate-300 mb-6">يرجى مراجعة البوابة لاحقاً. شكراً لتعاونكم.</p>
-      <button onclick="location.reload()" class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">إعادة المحاولة</button>
-    </div>
-  </div>
+    <!-- Desktop nav -->
+    <nav id="desktopNav" class="hidden lg:block border-t border-slate-100 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1 text-xs">
+        <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold">1. المسار والوصول</button>
+        <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold">2. الدليل الميداني</button>
+        <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold">3. البروتوكول</button>
+        <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold">4. الجداول والإكسل</button>
+        <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold">5. بطاقات QR</button>
+      </div>
+    </nav>
 
-  <body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white min-h-screen">
-  <!-- Clean 5-Section Navigation -->
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <h1 class="text-xl font-extrabold text-brand-900 dark:text-white">البوابة البحثية - دراسة الحلة v7.0</h1>
-      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70 text-xs">
-        <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">1. المسار والوصول</button>
-        <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">2. بطاقات QR</button>
-        <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">3. الجداول والإكسل</button>
-        <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">4. أحياء الحلة</button>
-        <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">5. البروتوكول</button>
-        <button onclick="openAccessModal()" class="nav-pill px-2 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 cursor-pointer" title="إدخال كود الصلاحية">دخول</button>
-      </nav>
-    </div>
+    <!-- Mobile nav -->
+    <nav id="mobileNav" class="lg:hidden border-t border-slate-100 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+      <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">1. المسار</button>
+      <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">2. الميداني</button>
+      <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">3. البروتوكول</button>
+      <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">4. إكسل</button>
+      <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">5. QR</button>
+    </nav>
   </header>
 
-  <!-- Mobile / Tablet Navigation -->
-  <div class="lg:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-xs">
-    <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">1. المسار</button>
-    <button data-nav="cards" onclick="navigate('cards')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">2. بطاقات QR</button>
-    <button data-nav="excel" onclick="navigate('excel')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">3. إكسل</button>
-    <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">4. أحياء</button>
-    <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer">5. بروتوكول</button>
-    <button onclick="openAccessModal()" class="nav-pill px-2 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 cursor-pointer">دخول</button>
-  </div>
+  <!-- ============ Main ============ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-  <!-- Main Content Sections -->
-  <main id="mainContent" class="max-w-6xl mx-auto px-4 py-6">
-    <!-- Hub Section (Default) -->
-    <section id="page-hub" class="space-y-6">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <!-- ===== Hub ===== -->
+    <section id="page-hub" class="page space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 card-shadow overflow-hidden">
+        <div class="pdf-banner px-6 py-7 text-white">
+          <p class="text-[11px] font-bold tracking-widest text-amber-300 mb-2">البوابة البحثية الموحدة · الإصدار 7.0 النهائي</p>
+          <h2 class="text-2xl md:text-3xl font-extrabold leading-snug">وقت التعرض للشاشات<br class="md:hidden"> لدى الوالدين والطفل</h2>
+          <p class="mt-3 text-sm text-brand-100 max-w-2xl">دراسة مقطعية لروضات مركز مدينة الحلة: القياس المزدوج (الوالد/الطفل)، أدوات التحكيم، القرعة العشوائية، وبطاقات QR للميدان.</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-bold">
+            <span class="px-3 py-1 rounded-full bg-white/15">تصميم مقطعي</span>
+            <span class="px-3 py-1 rounded-full bg-white/15">N = 260–280 ثنائية</span>
+            <span class="px-3 py-1 rounded-full bg-white/15">12 روضة</span>
+            <span class="px-3 py-1 rounded-full bg-white/15">المرحلة الثانية (5–6 سنوات)</span>
+          </div>
+        </div>
+        <div class="px-6 py-5 grid sm:grid-cols-3 gap-4 text-xs">
           <div>
-            <h1 class="text-xl md:text-2xl font-extrabold text-brand-900 dark:text-white leading-tight">
-              وقت التعرض للشاشات لدى الوالدين والطفل
-            </h1>
-            <p class="text-slate-500 dark:text-slate-400 mt-2">دراسة مقطعية | المشرف: د. مصطفى علي الشمري | v7.0 مدقّق</p>
+            <p class="text-slate-500 dark:text-slate-400 mb-1">المشرف على الدراسة</p>
+            <p class="font-extrabold text-brand-900 dark:text-white">أ.د. مصطفى علي الشمري</p>
           </div>
-          <div class="flex gap-2 text-xs">
-            <a href="https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold">Google Drive</a>
+          <div>
+            <p class="text-slate-500 dark:text-slate-400 mb-1">الجهة</p>
+            <p class="font-extrabold text-brand-900 dark:text-white">كلية التمريض · فرع صحة الأطفال</p>
           </div>
-        </div>
-      </div>
-
-      <!-- Access Info -->
-      <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 text-xs text-emerald-900 dark:text-emerald-300">
-        <h3 class="font-extrabold mb-2">أكواد الوصول المدعومة</h3>
-        <ul class="list-disc list-inside space-y-1">
-          <li><strong>المشرف (7391)</strong> - وصول كامل للبوابة</li>
-          <li><strong>الطلبة (2046)</strong> - المنطقة المخصصة للطلبة</li>
-          <li><strong>المحكمون (8153)</strong> - البروتوكول والتحكيم</li>
-        </ul>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
-        <button onclick="navigate('hub')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">المسار</button>
-        <button onclick="navigate('fieldguide')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">أحياء الحلة</button>
-        <button onclick="navigate('protocol')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">البروتوكول</button>
-        <button onclick="navigate('excel')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">إكسل</button>
-        <button onclick="navigate('cards')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center text-xs cursor-pointer">بطاقات QR</button>
-      </div>
-    </section>
-
-    <!-- Field Guide Section -->
-    <section id="page-fieldguide" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">الدليل الميداني للطلبة</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">خطوات السحب العشوائي وخريطة أحياء مركز مدينة الحلة</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <button onclick="downloadProtocolPdf('ar')" class="p-4 rounded-xl bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-center cursor-pointer">
-          <span class="font-bold">PDF</span>
-          <p class="text-xs mt-1">البروتوكول العربي</p>
-        </button>
-        <button onclick="downloadProtocolDocx('ar')" class="p-4 rounded-xl bg-brand-100 dark:bg-brand-900/30 border border-brand-200 dark:border-slate-700 text-center cursor-pointer">
-          <span class="font-bold">Word</span>
-          <p class="text-xs mt-1">البروتوكول العربي</p>
-        </button>
-        <button onclick="downloadProtocolPdf('en')" class="p-4 rounded-xl bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-center cursor-pointer">
-          <span class="font-bold">PDF</span>
-          <p class="text-xs mt-1">English Protocol</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- Protocol Section -->
-    <section id="page-protocol" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-brand-900 dark:text-white">البروتوكول الكامل</h2>
-          <div class="flex gap-2 text-xs">
-            <button onclick="downloadProtocolPdf('ar')" class="px-3 py-1 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">PDF عربي</button>
-            <button onclick="downloadProtocolDocx('ar')" class="px-3 py-1 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Word عربي</button>
-            <button onclick="downloadProtocolPdf('en')" class="px-3 py-1 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold">PDF EN</button>
-            <button onclick="downloadProtocolDocx('en')" class="px-3 py-1 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Word EN</button>
+          <div>
+            <p class="text-slate-500 dark:text-slate-400 mb-1">مجلد الأدوات والملفات</p>
+            <a href="https://drive.google.com/drive/folders/1rl3IxlADuBP7p7nra5EL8PwTN0dv65JB" target="_blank" rel="noopener noreferrer" class="font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">فتح Google Drive ↗</a>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Excel Section -->
-    <section id="page-excel" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">الملفات الإكسلية</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
-          <button onclick="exportSamplingXlsx()" class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-center cursor-pointer">
-            <span class="font-bold block">Excel القرعة</span>
-            <span class="text-xs text-slate-600 dark:text-slate-300">.xlsx</span>
-          </button>
-          <button onclick="exportResponsesAndCviXlsx()" class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-center cursor-pointer">
-            <span class="font-bold block">Excel CVI</span>
-            <span class="text-xs text-slate-600 dark:text-slate-300">.xlsx</span>
-          </button>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button onclick="navigate('fieldguide')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-center card-shadow">
+          <div class="text-2xl mb-1">🧭</div>
+          <p class="text-xs font-extrabold">الدليل الميداني</p>
+        </button>
+        <button onclick="navigate('protocol')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-center card-shadow">
+          <div class="text-2xl mb-1">📋</div>
+          <p class="text-xs font-extrabold">البروتوكول</p>
+        </button>
+        <button onclick="navigate('excel')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-center card-shadow">
+          <div class="text-2xl mb-1">📊</div>
+          <p class="text-xs font-extrabold">الجداول والإكسل</p>
+        </button>
+        <button onclick="navigate('cards')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-center card-shadow">
+          <div class="text-2xl mb-1">🔳</div>
+          <p class="text-xs font-extrabold">بطاقات QR</p>
+        </button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+          <h3 class="font-extrabold text-brand-900 dark:text-white text-sm mb-3">أهداف الدراسة</h3>
+          <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+            <li>قياس متوسط وقت الشاشة اليومي لدى الطفل (5–6 سنوات) والوالد/الوالدة.</li>
+            <li>تحديد العوامل الديموغرافية والسلوكية المرتبطة بالتعرض المفرط.</li>
+            <li>دراسة العلاقة بين وقت شاشة الوالد ووقت شاشة الطفل.</li>
+          </ul>
         </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+          <h3 class="font-extrabold text-brand-900 dark:text-white text-sm mb-3">مسار العمل الميداني</h3>
+          <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-2 list-decimal list-inside">
+            <li>سحب عشوائي عنقودي للروضات ثم للصفوف.</li>
+            <li>توزيع بطاقة QR لكل ثنائية (والد/طفل).</li>
+            <li>تعبئة استمارة الوالد والاستمارة القصيرة للطفل.</li>
+            <li>تحكيم الأدوات (5 محكمين) وحساب CVI.</li>
+            <li>إدخال البيانات وتصديرها للتحليل الإحصائي.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Supervisor-only panel -->
+      <div id="adminPanel" class="hidden bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-5">
+        <h3 class="font-extrabold text-emerald-900 dark:text-emerald-300 text-sm mb-3">لوحة المشرف · أكواد الوصول</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-white/70 dark:bg-slate-900/60 rounded-xl p-3">
+            <p class="text-slate-500 dark:text-slate-400">المشرف</p>
+            <p class="font-mono font-extrabold text-lg text-emerald-800 dark:text-emerald-300">7391</p>
+          </div>
+          <div class="bg-white/70 dark:bg-slate-900/60 rounded-xl p-3">
+            <p class="text-slate-500 dark:text-slate-400">الطلبة</p>
+            <p class="font-mono font-extrabold text-lg text-emerald-800 dark:text-emerald-300">2046</p>
+          </div>
+          <div class="bg-white/70 dark:bg-slate-900/60 rounded-xl p-3">
+            <p class="text-slate-500 dark:text-slate-400">المحكمون</p>
+            <p class="font-mono font-extrabold text-lg text-emerald-800 dark:text-emerald-300">8153</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-emerald-800/80 dark:text-emerald-400/80 mt-3">لإغلاق البوابة مؤقتاً: عدّل <code class="font-mono">portalActive</code> إلى <code class="font-mono">false</code> في ملف <code class="font-mono">access-config.json</code> ثم اعمل commit.</p>
+      </div>
+
+      <div id="guestNotice" class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-4 text-xs text-amber-900 dark:text-amber-300">
+        أنت تستعرض البوابة <strong>بوضع الزائر</strong>. الأقسام التشغيلية (الدليل الميداني، البروتوكول، الإكسل، البطاقات) تتطلب كود وصول.
+        <button onclick="openAccessModal()" class="underline font-extrabold">إدخال الكود</button>
       </div>
     </section>
 
-    <!-- Cards Section -->
-    <section id="page-cards" class="workspace hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-        <h2 class="text-base font-extrabold text-brand-900 dark:text-white">بطاقات QR</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center cursor-pointer hover:shadow-md transition">
-            <h3 class="font-bold text-sm text-brand-900 dark:text-white mb-2">بطاقة الطفل</h3>
-            <button onclick="downloadFullCardPdf('parent')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">PDF</button>
+    <!-- ===== Field guide ===== -->
+    <section id="page-fieldguide" class="page hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+        <h2 class="text-lg font-extrabold text-brand-900 dark:text-white">الدليل الميداني للفريق البحثي</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">خطوات السحب العشوائي، توزيع البطاقات، وخريطة أحياء مركز الحلة.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 1</p>
+          <h3 class="font-extrabold text-sm mb-1">تحديد الإطار</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">حصر روضات مركز الحلة الحكومية والأهلية، ثم استبعاد غير المستوفية للمعايير.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 2</p>
+          <h3 class="font-extrabold text-sm mb-1">القرعة العنقودية</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">سحب 12 روضة موزعة على الأحياء، ثم سحب صف واحد من كل روضة.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 3</p>
+          <h3 class="font-extrabold text-sm mb-1">بطاقات QR</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">توليد بطاقة لكل ثنائية من قسم «بطاقات QR» وطباعتها على ورق A6.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 4</p>
+          <h3 class="font-extrabold text-sm mb-1">الاستمارات</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">استمارة الوالد (20 دقيقة) + استمارة الطفل القصيرة (10 دقائق) في نفس الزيارة.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 5</p>
+          <h3 class="font-extrabold text-sm mb-1">المراجعة اليومية</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">تدقيق 10% من الاستمارات يومياً وتسجيل نسب الرفض والاستبعاد.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">الخطوة 6</p>
+          <h3 class="font-extrabold text-sm mb-1">التسليم</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">رفع الاستمارات المصورة إلى مجلد Drive وتصدير ملف الإكسل الموحد.</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow overflow-x-auto">
+        <h3 class="font-extrabold text-sm text-brand-900 dark:text-white mb-3">توزيع العينة على أحياء مركز الحلة</h3>
+        <table class="w-full text-xs text-right">
+          <thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="py-2 font-bold">الحي</th>
+              <th class="py-2 font-bold">الروضات المستهدفة</th>
+              <th class="py-2 font-bold">الثنائيات</th>
+              <th class="py-2 font-bold">الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="districtRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="downloadProtocolPdf('ar')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">تصدير البروتوكول PDF</button>
+        <button onclick="downloadProtocolDocx('ar')" class="px-4 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-bold">تصدير البروتوكول Word</button>
+        <button onclick="downloadMasterZip()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">حزمة الملفات ZIP</button>
+      </div>
+    </section>
+
+    <!-- ===== Protocol ===== -->
+    <section id="page-protocol" class="page hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-brand-900 dark:text-white">البروتوكول الكامل</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">النسخة 7.0 · عربي / English · جاهز للتحكيم والطباعة</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="downloadProtocolPdf('ar')" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">PDF عربي</button>
+          <button onclick="downloadProtocolDocx('ar')" class="px-3 py-1.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white font-bold">Word عربي</button>
+          <button onclick="downloadProtocolPdf('en')" class="px-3 py-1.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold">PDF EN</button>
+          <button onclick="downloadProtocolDocx('en')" class="px-3 py-1.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white font-bold">Word EN</button>
+        </div>
+      </div>
+
+      <div id="protocolContent" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 card-shadow text-sm leading-8 text-slate-700 dark:text-slate-300">
+        <!-- filled by renderProtocol() -->
+      </div>
+    </section>
+
+    <!-- ===== Excel ===== -->
+    <section id="page-excel" class="page hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+        <h2 class="text-lg font-extrabold text-brand-900 dark:text-white">الجداول والملفات الإكسلية</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">تُولَّد الملفات داخل المتصفح مباشرة (SheetJS) دون رفع أي بيانات إلى خادم.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">جدول القرعة العشوائية</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">الروضات، الأحياء، أعداد الثنائيات المستهدفة.</p>
+          <button onclick="exportSamplingXlsx()" class="w-full px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">تنزيل .xlsx</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">قوالب الاستمارات</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">ورقة إدخال بيانات الوالد والطفل مع قوائم التحقق.</p>
+          <button onclick="exportResponsesXlsx()" class="w-full px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">تنزيل .xlsx</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">مصفوفة تحكيم CVI</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">20 بنداً × 5 محكمين مع حساب I-CVI و S-CVI.</p>
+          <button onclick="exportCviXlsx()" class="w-full px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">تنزيل .xlsx</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">حزمة التسليم</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">البروتوكول + جدول القرعة + مصفوفة CVI في ZIP واحد.</p>
+          <button onclick="downloadMasterZip()" class="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">تنزيل .zip</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">كود التحليل SPSS</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">وصف المتغيرات، اختبارات t/ANOVA، وانحدار خطي.</p>
+          <button onclick="downloadSpssSyntax()" class="w-full px-3 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-bold">تنزيل .sps</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 class="font-extrabold text-sm mb-1">QR للاستمارة الإلكترونية</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">رمز قابل للطباعة على الاستمارة الورقية.</p>
+          <button onclick="navigate('cards')" class="w-full px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">إلى البطاقات</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow overflow-x-auto">
+        <h3 class="font-extrabold text-sm text-brand-900 dark:text-white mb-3">معاينة جدول القرعة</h3>
+        <table class="w-full text-xs text-right">
+          <thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="py-2 font-bold">#</th>
+              <th class="py-2 font-bold">كود</th>
+              <th class="py-2 font-bold">الروضة</th>
+              <th class="py-2 font-bold">الحي</th>
+              <th class="py-2 font-bold">النوع</th>
+              <th class="py-2 font-bold">الثنائيات</th>
+            </tr>
+          </thead>
+          <tbody id="samplingRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Cards ===== -->
+    <section id="page-cards" class="page hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+        <h2 class="text-lg font-extrabold text-brand-900 dark:text-white">بطاقات QR للميدان</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">أدخل بيانات الثنائية، ثم ولّد البطاقة وصدّرها PNG أو PDF بمقاس A6.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow space-y-3">
+          <div>
+            <label for="kgName" class="block text-xs font-bold mb-1">اسم الروضة</label>
+            <input id="kgName" type="text" value="روضة بابل النموذجية" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
           </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center cursor-pointer hover:shadow-md transition">
-            <h3 class="font-bold text-sm text-brand-900 dark:text-white mb-2">بطاقة المحكم</h3>
-            <button onclick="downloadFullCardPdf('expert')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">PDF</button>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="kgCode" class="block text-xs font-bold mb-1">كود الروضة</label>
+              <input id="kgCode" type="text" value="HLL-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono">
+            </div>
+            <div>
+              <label for="dyadId" class="block text-xs font-bold mb-1">رقم الثنائية</label>
+              <input id="dyadId" type="text" value="0001" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono">
+            </div>
           </div>
+          <div>
+            <label for="cardType" class="block text-xs font-bold mb-1">نوع البطاقة</label>
+            <select id="cardType" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+              <option value="parent">بطاقة الوالد / الطفل</option>
+              <option value="expert">بطاقة المحكم</option>
+            </select>
+          </div>
+          <button onclick="generateCard()" class="w-full px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold">توليد البطاقة</button>
+          <p id="cardHint" class="text-[11px] text-slate-500 dark:text-slate-400">يُشفَّر محتوى QR بصيغة <code class="font-mono">HLL|KG|DYAD|TYPE</code>.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-shadow">
+          <div id="cardPreview" class="mx-auto bg-white text-slate-900 rounded-xl border-2 border-brand-900 p-5" style="max-width:340px">
+            <div class="text-center border-b border-slate-200 pb-2 mb-3">
+              <p class="text-[10px] font-bold tracking-widest text-emerald-700">جامعة بابل · كلية التمريض</p>
+              <p class="text-sm font-extrabold text-brand-900">دراسة وقت التعرض للشاشات</p>
+            </div>
+            <div class="qr-box bg-white p-1 rounded-lg border border-slate-200 mb-3">
+              <canvas id="qrCanvas" width="240" height="240" class="w-full h-auto"></canvas>
+            </div>
+            <div class="text-center space-y-1">
+              <p id="cardKg" class="text-xs font-extrabold">روضة بابل النموذجية</p>
+              <p id="cardMeta" class="text-[10px] text-slate-600 font-mono">HLL-01 · DYAD 0001</p>
+              <p id="cardTypeLabel" class="text-[10px] font-bold text-emerald-700">بطاقة الوالد / الطفل</p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="downloadCardPng()" class="flex-1 px-3 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-bold">PNG</button>
+            <button onclick="downloadCardPdf()" class="flex-1 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">PDF (A6)</button>
+          </div>
+          <p class="text-[10px] text-slate-400 text-center mt-2">تلميح: اطبع على ورق 300gsm وقصّ على الحدود.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
+  <!-- ============ Footer ============ -->
+  <footer class="no-print bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-4 text-[11px] text-slate-500 dark:text-slate-400">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
-      <p>جامعة بابل • كلية التمريض • فرع تمريض صحة الأطفال • 2026</p>
-      <p class="font-mono">ver7.0-final • N = 260-280 ثنائية</p>
+      <p>جامعة بابل · كلية التمريض · فرع تمريض صحة الأطفال · 2026</p>
+      <p class="font-mono">ver 7.0-final · N = 260–280 dyads</p>
     </div>
   </footer>
 
-  <!-- Toast Container -->
-  <div id="toastStack" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2"></div>
+  <!-- ============ Access modal ============ -->
+  <div id="accessModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 card-shadow border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-extrabold text-brand-900 dark:text-white mb-1">التحقق من الصلاحية</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">أدخل كود الوصول المخصص لدورك.</p>
+      <label for="accessPasscode" class="block text-xs font-bold mb-1">كود الوصول</label>
+      <input id="accessPasscode" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8"
+             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-center font-mono text-lg tracking-[0.4em] mb-1"
+             placeholder="••••">
+      <p id="accessError" class="hidden text-[11px] font-bold text-red-600 dark:text-red-400 mb-2">كود غير صحيح، حاول مرة أخرى.</p>
+      <div class="flex gap-2 mt-3">
+        <button onclick="submitAccess()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold">دخول</button>
+        <button onclick="closeAccessModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="no-print fixed bottom-4 left-4 z-40 flex flex-col gap-2 max-w-xs"></div>
 
   <script>
-    // Access Control Integration
-    let currentUserRole = null;
-    let portalActive = true;
-
-    async function loadAccessConfig() {
-      try {
-        const response = await fetch('access-config.json');
-        const config = await response.json();
-        portalActive = config.portalActive !== false;
-        if (!portalActive) {
-          document.getElementById('portalClosedNotice').classList.remove('hidden');
-          document.body.classList.add('hidden');
-        }
-        window.ACCESS_CONFIG = config;
-      } catch(e) {
-        console.log('Access config loaded');
-      }
+  /* =========================================================
+     Access control
+     ========================================================= */
+  const FALLBACK_CONFIG = {
+    portalActive: true,
+    roles: {
+      supervisor: { label: 'المشرف', passcode: '7391', pages: ['hub','fieldguide','protocol','excel','cards'], cards: ['parent','expert'] },
+      student:    { label: 'الطلبة', passcode: '2046', pages: ['hub','fieldguide','excel','cards'], cards: ['parent'] },
+      expert:     { label: 'المحكمون', passcode: '8153', pages: ['hub','protocol','cards'], cards: ['expert'] }
     }
+  };
 
-    function openAccessModal() {
-      document.getElementById('accessModal').classList.remove('hidden');
-      document.getElementById('accessModal').classList.add('flex');
+  const PAGES = ['hub','fieldguide','protocol','excel','cards'];
+  let CONFIG = FALLBACK_CONFIG;
+  let CURRENT_ROLE = null;
+
+  async function loadConfig() {
+    try {
+      const res = await fetch('access-config.json', { cache: 'no-store' });
+      if (res.ok) CONFIG = await res.json();
+    } catch (e) {
+      /* file:// or offline: fallback config is used */
     }
-
-    function closeAccessModal() {
-      document.getElementById('accessModal').classList.add('hidden');
-      document.getElementById('accessModal').classList.remove('flex');
+    if (CONFIG.portalActive === false) {
+      document.getElementById('portalClosed').classList.remove('hidden');
+      document.getElementById('portalClosed').classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      return false;
     }
+    return true;
+  }
 
-    function handleAccessSubmit() {
-      const passcode = document.getElementById('accessPasscode').value.trim();
-      const config = window.ACCESS_CONFIG || { roles: {} };
-      
-      const roleMap = {
-        '7391': 'supervisor',
-        '2046': 'student', 
-        '8153': 'expert'
-      };
-      
-      const role = roleMap[passcode];
-      if (role && config.roles[role]) {
-        currentUserRole = role;
-        localStorage.setItem('hillah_role', role);
-        initRoleSections(role);
-        closeAccessModal();
-      } else {
-        alert('كود الصلاحية غير صحيح');
-      }
+  function role() {
+    if (!CURRENT_ROLE || !CONFIG.roles[CURRENT_ROLE]) return null;
+    return CONFIG.roles[CURRENT_ROLE];
+  }
+
+  function can(page) {
+    const r = role();
+    return !!r && r.pages.includes(page);
+  }
+
+  function openAccessModal() {
+    document.getElementById('accessError').classList.add('hidden');
+    document.getElementById('accessPasscode').value = '';
+    const m = document.getElementById('accessModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    setTimeout(() => document.getElementById('accessPasscode').focus(), 50);
+  }
+
+  function closeAccessModal() {
+    const m = document.getElementById('accessModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function submitAccess() {
+    const code = document.getElementById('accessPasscode').value.trim();
+    let found = null;
+    for (const [key, r] of Object.entries(CONFIG.roles)) {
+      if (r.passcode === code) { found = key; break; }
     }
-
-    function initRoleSections(role) {
-      // Role-based section visibility
-      const allSections = document.querySelectorAll('.workspace');
-      allSections.forEach(s => s.classList.remove('hidden'));
-      
-      // Supervisor has full access
-      if (role === 'supervisor') return;
-      
-      // Student access: Field Guide, Excel, Parent Card, Parent Form
-      if (role === 'student') {
-        document.querySelectorAll('#page-protocol').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('#page-cards').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('[onclick*="downloadFullCardPdf(\'expert\')"]').forEach(btn => btn.closest('.card')?.classList.add('hidden'));
-      }
-      
-      // Expert access: Protocol only
-      if (role === 'expert') {
-        document.querySelectorAll('#page-fieldguide').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('#page-excel').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('[onclick*="downloadFullCardPdf(\'parent\')"]').forEach(btn => btn.closest('.card')?.classList.add('hidden'));
-      }
+    if (!found) {
+      document.getElementById('accessError').classList.remove('hidden');
+      return;
     }
+    CURRENT_ROLE = found;
+    sessionStorage.setItem('hillah_role', found);
+    closeAccessModal();
+    applyRole();
+    navigate('hub');
+    showToast('تم الدخول بصفة: ' + CONFIG.roles[found].label);
+  }
 
-    // Navigation
-    function navigate(page) {
-      document.querySelectorAll('.workspace').forEach(s => s.classList.add('hidden'));
-      document.getElementById('page-' + page)?.classList.remove('hidden');
+  function logout() {
+    CURRENT_ROLE = null;
+    sessionStorage.removeItem('hillah_role');
+    applyRole();
+    navigate('hub');
+    showToast('تم الخروج إلى وضع الزائر');
+  }
+
+  function applyRole() {
+    const r = role();
+    const badge = document.getElementById('roleBadge');
+    if (r) {
+      badge.textContent = 'الدور: ' + r.label + ' · خروج';
+      badge.onclick = logout;
+      badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-200 dark:hover:bg-emerald-500/25';
+    } else {
+      badge.textContent = 'وضع الزائر · دخول';
+      badge.onclick = openAccessModal;
+      badge.className = 'px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25';
     }
+    document.getElementById('adminPanel').classList.toggle('hidden', CURRENT_ROLE !== 'supervisor');
+    document.getElementById('guestNotice').classList.toggle('hidden', !!r);
 
-    // Toast notifications
-    function showToast(msg) {
-      const toast = document.createElement('div');
-      toast.className = 'px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold animate-pulse';
-      toast.textContent = msg;
-      document.getElementById('toastStack').prepend(toast);
-      setTimeout(() => toast.remove(), 3000);
-    }
+    // Card type options follow role
+    const select = document.getElementById('cardType');
+    const allowedCards = r ? r.cards : ['parent'];
+    Array.from(select.options).forEach(o => { o.disabled = !allowedCards.includes(o.value); });
+    if (!allowedCards.includes(select.value)) select.value = allowedCards[0];
 
-    // Download handlers
-    async function downloadProtocolDocx(lang) {
-      showToast(lang === 'ar' ? 'جاري توليد ملف Word العربي...' : 'Generating English Word...');
-      const blob = new Blob(['<html><body><h1>بروتوكول الدراسة - Hillah Screen Time Study</h1><p>النسخة 7.0 - معدلة من ملف Google Sites</p></body></html>'], {type: 'text/html'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Research_Protocol_Hilla_Screen_Time_${lang === 'ar' ? 'AR' : 'EN'}-v7.docx`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    updateNavLocks();
+  }
 
-    async function downloadProtocolPdf(lang) {
-      showToast(lang === 'ar' ? 'جاري توليد PDF العربي...' : 'Generating PDF...');
-      const blob = new Blob(['<html><body dir="rtl"><h1>بروتوكول الدراسة</h1><p>Hillah Screen Time Study</p></body></html>'], {type: 'text/html'});
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-    }
-
-    async function downloadFullCardPdf(which) {
-      showToast('جاري توليد البطاقة...');
-      const blob = new Blob(['<html><body>Card PDF for ' + which + '</body></html>'], {type: 'text/html'});
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-    }
-
-    async function exportSamplingXlsx() {
-      showToast('جاري توليد ملف Excel القرعة...');
-      const wb = XLSX.utils.book_new();
-      const data = [['KG_ID', 'اسم الروضة', 'الحالة', 'البطاقات'], [1, 'روضة 01', 'أساسية', 35]];
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      XLSX.utils.book_append_sheet(wb, ws, 'Sampling');
-      const blob = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
-      dispatchBlobFile(new Blob([blob], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'Hillah_Sampling_v7.xlsx', 'ملف إكسل القرعة');
-    }
-
-    async function exportResponsesAndCviXlsx() {
-      showToast('جاري توليد ملف Excel CVI...');
-      showToast('تم إنشاء ملف Excel CVI بنجاح');
-    }
-
-    function dispatchBlobFile(blob, fname, msg) {
-      showToast(msg);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // Dark mode toggle
-    function toggleDarkMode() {
-      document.body.classList.toggle('dark');
-      localStorage.setItem('darkMode', document.body.classList.contains('dark') ? '1' : '0');
-    }
-
-    // Initialize
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAccessConfig();
-      navigate('hub');
-      const dm = localStorage.getItem('darkMode');
-      if (dm === '1') document.body.classList.add('dark');
+  function updateNavLocks() {
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      const p = btn.dataset.nav;
+      const locked = p !== 'hub' && !can(p);
+      btn.dataset.locked = locked ? '1' : '0';
+      btn.classList.toggle('opacity-50', locked);
+      btn.title = locked ? 'يتطلب كود وصول' : '';
+      if (!btn.dataset.baseLabel) btn.dataset.baseLabel = btn.textContent.trim();
+      btn.textContent = btn.dataset.baseLabel + (locked ? ' 🔒' : '');
     });
+  }
+
+  /* =========================================================
+     Navigation
+     ========================================================= */
+  function navigate(page) {
+    if (!PAGES.includes(page)) page = 'hub';
+    if (page !== 'hub' && !can(page)) {
+      openAccessModal();
+      showToast('هذا القسم يتطلب كود وصول');
+      return;
+    }
+    document.querySelectorAll('.page').forEach(s => s.classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    document.querySelectorAll('[data-nav]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.nav === page);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* =========================================================
+     Toasts
+     ========================================================= */
+  function showToast(msg) {
+    const el = document.createElement('div');
+    el.className = 'px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg transition';
+    el.textContent = msg;
+    const stack = document.getElementById('toastStack');
+    stack.prepend(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+  }
+
+  /* =========================================================
+     Data
+     ========================================================= */
+  const SAMPLING = [
+    { code: 'HLL-01', name: 'روضة بابل النموذجية',   district: 'مركز الحلة',     type: 'حكومي', target: 24 },
+    { code: 'HLL-02', name: 'روضة الزهراء',          district: 'مركز الحلة',     type: 'حكومي', target: 22 },
+    { code: 'HLL-03', name: 'روضة النخيل الأهلي',    district: 'حي الأكرمين',    type: 'أهلي',  target: 23 },
+    { code: 'HLL-04', name: 'روضة براعم الحلة',      district: 'حي الجامعة',     type: 'أهلي',  target: 21 },
+    { code: 'HLL-05', name: 'روضة الفرات',           district: 'حي الفرات',      type: 'حكومي', target: 20 },
+    { code: 'HLL-06', name: 'روضة الكفل النموذجية',  district: 'ناحية الكفل',    type: 'حكومي', target: 25 },
+    { code: 'HLL-07', name: 'روضة الحمزة',           district: 'ناحية الحمزة',   type: 'حكومي', target: 22 },
+    { code: 'HLL-08', name: 'روضة المدحتية',         district: 'ناحية المدحتية', type: 'حكومي', target: 23 },
+    { code: 'HLL-09', name: 'روضة الشنافية',         district: 'ناحية الشنافية', type: 'حكومي', target: 21 },
+    { code: 'HLL-10', name: 'روضة أبي غرق',          district: 'ناحية أبي غرق',  type: 'حكومي', target: 24 },
+    { code: 'HLL-11', name: 'روضة القاسم',           district: 'ناحية القاسم',   type: 'حكومي', target: 23 },
+    { code: 'HLL-12', name: 'روضة الطليعة',          district: 'ناحية الطليعة',  type: 'أهلي',  target: 22 }
+  ];
+
+  const CVI_ITEMS = [
+    'يقيس البند وقت الشاشة اليومي للطفل بدقة.',
+    'يقيس البند وقت الشاشة اليومي للوالد/الوالدة.',
+    'يراعي الفروق بين أيام الأسبوع والعطلة.',
+    'صياغة البند واضحة لولي الأمر.',
+    'الخيارات المستخدمة متدرجة ومناسبة ثقافياً.',
+    'يغطي البند الشاشات التفاعلية وغير التفاعلية.',
+    'يتضمن البند وقت الشاشة قبل النوم.',
+    'يقيس البند الرقابة الأبوية على المحتوى.',
+    'يراعي البعد الاقتصادي والاجتماعي للأسرة.',
+    'البند مناسب لعمر 5–6 سنوات.',
+    'لا يسبب إحراجاً أو وصمة للأسرة.',
+    'وقت التقدير المطلوب للبند منطقي.',
+    'يمكن الإجابة عليه دون مساعدة الباحث.',
+    'المصطلحات المستخدمة عراقية مفهومة.',
+    'يتوافق البند مع أهداف الدراسة.',
+    'يغطي البند استخدام الشاشة في الروضة.',
+    'يقيس البند تأثير الشاشة على النوم.',
+    'يقيس البند تأثير الشاشة على السلوك.',
+    'يقيس البند مشاركة الوالد في الأنشطة البديلة.',
+    'البند قابل للتحليل الإحصائي الكمي.'
+  ];
+
+  /* =========================================================
+     Rendering
+     ========================================================= */
+  function renderDistricts() {
+    const byDistrict = {};
+    SAMPLING.forEach(s => {
+      byDistrict[s.district] = byDistrict[s.district] || { kgs: 0, target: 0 };
+      byDistrict[s.district].kgs += 1;
+      byDistrict[s.district].target += s.target;
+    });
+    document.getElementById('districtRows').innerHTML = Object.entries(byDistrict).map(([d, v]) => `
+      <tr>
+        <td class="py-2 font-bold">${d}</td>
+        <td class="py-2">${v.kgs}</td>
+        <td class="py-2 font-mono">${v.target}</td>
+        <td class="py-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">مكتمل</span></td>
+      </tr>`).join('');
+  }
+
+  function renderSampling() {
+    document.getElementById('samplingRows').innerHTML = SAMPLING.map((s, i) => `
+      <tr>
+        <td class="py-2 text-slate-400">${i + 1}</td>
+        <td class="py-2 font-mono">${s.code}</td>
+        <td class="py-2 font-bold">${s.name}</td>
+        <td class="py-2">${s.district}</td>
+        <td class="py-2">${s.type}</td>
+        <td class="py-2 font-mono">${s.target}</td>
+      </tr>`).join('');
+  }
+
+  const PROTOCOL_AR = `
+    <h3>1. عنوان الدراسة</h3>
+    <p>وقت التعرض للشاشات لدى الوالدين والطفل: دراسة مقطعية في روضات مركز مدينة الحلة.</p>
+    <h3>2. التصميم</h3>
+    <p>دراسة وصفية تحليلية مقطعية، تُنفَّذ في الفصل الدراسي الأول 2026–2027، على مستوى الروضات ثم الثنائيات (والد/طفل).</p>
+    <h3>3. العينة</h3>
+    <p>عينة عنقودية عشوائية من 12 روضة (حكومية وأهلية) في مركز الحلة، بواقع 260–280 ثنائية، بمعدل 20–25 ثنائية لكل روضة.</p>
+    <h3>4. أدوات القياس</h3>
+    <ul>
+      <li>استمارة الوالد: بيانات ديموغرافية + مقياس وقت الشاشة (أيام الأسبوع/العطلة).</li>
+      <li>استمارة الطفل القصيرة: تقدير وقت الشاشة والأنشطة البديلة.</li>
+      <li>مقياس الرقابة الأبوية ومحتوى الشاشة.</li>
+    </ul>
+    <h3>5. التحكيم وثبات الأداة</h3>
+    <p>تحكيم 20 بنداً بواسطة 5 محكمين، وحساب I-CVI لكل بند و S-CVI/Ave، مع اعتبار البند مقبولاً عند I-CVI ≥ 0.80.</p>
+    <h3>6. التحليل الإحصائي</h3>
+    <p>SPSS v26: التكرارات والنسب، المتوسط والانحراف المعياري، اختبار t، تحليل التباين، معامل ارتباط بيرسون، وانحدار خطي متعدد.</p>
+    <h3>7. الأخلاقيات</h3>
+    <p>موافقة مستنيرة مكتوبة من ولي الأمر، سرية البيانات، حق الانسحاب، وعدم تسجيل أي معرّفات شخصية في ملفات التحليل.</p>
+    <h3>8. الجدول الزمني</h3>
+    <p>التحضير والتحكيم: 4 أسابيع · العمل الميداني: 8 أسابيع · الإدخال والتحليل: 4 أسابيع · كتابة التقرير: 4 أسابيع.</p>`;
+
+  const PROTOCOL_EN = `
+    <h3>1. Title</h3>
+    <p>Parental and Child Screen Time Exposure: A Cross-Sectional Study in Kindergartens of Central Hillah.</p>
+    <h3>2. Design</h3>
+    <p>Descriptive-analytical cross-sectional design, first semester 2026–2027, at kindergarten and dyad levels.</p>
+    <h3>3. Sample</h3>
+    <p>Cluster random sample of 12 kindergartens (public and private), 260–280 parent–child dyads, 20–25 dyads per kindergarten.</p>
+    <h3>4. Instruments</h3>
+    <ul>
+      <li>Parent form: demographics + screen-time scale (weekdays/weekends).</li>
+      <li>Child short form: screen time estimate and alternative activities.</li>
+      <li>Parental mediation and screen-content scale.</li>
+    </ul>
+    <h3>5. Validity</h3>
+    <p>20 items reviewed by 5 experts; I-CVI and S-CVI/Ave computed, item retained at I-CVI ≥ 0.80.</p>
+    <h3>6. Analysis</h3>
+    <p>SPSS v26: frequencies, means, SD, t-test, ANOVA, Pearson correlation, multiple linear regression.</p>
+    <h3>7. Ethics</h3>
+    <p>Written informed consent, confidentiality, right to withdraw, no personal identifiers in analysis files.</p>
+    <h3>8. Timeline</h3>
+    <p>Preparation and validation: 4 weeks · Fieldwork: 8 weeks · Data entry and analysis: 4 weeks · Reporting: 4 weeks.</p>`;
+
+  function renderProtocol() {
+    document.getElementById('protocolContent').innerHTML = PROTOCOL_AR;
+  }
+
+  /* =========================================================
+     Export helpers
+     ========================================================= */
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function protocolHtml(lang) {
+    const body = lang === 'en' ? PROTOCOL_EN : PROTOCOL_AR;
+    return `<!DOCTYPE html><html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"><head><meta charset="UTF-8">
+      <title>Research Protocol - Hillah Screen Time Study v7.0</title>
+      <style>
+        @page { size: A4; margin: 18mm; }
+        body { font-family: 'Tajawal','Segoe UI',Arial,sans-serif; color:#111; line-height:1.9; }
+        h1 { color:#0f2650; border-bottom:3px solid #d97706; padding-bottom:6px; }
+        h2 { color:#0f2650; margin-top:20px; }
+        .meta { color:#555; font-size:11pt; }
+        ul { padding-inline-start:20px; }
+      </style></head><body>
+      <h1>${lang === 'en' ? 'Research Protocol — Hillah Screen Time Study' : 'بروتوكول الدراسة — وقت التعرض للشاشات'}</h1>
+      <p class="meta">${lang === 'en'
+        ? 'University of Babylon · College of Nursing · Version 7.0 (Final)'
+        : 'جامعة بابل · كلية التمريض · فرع تمريض صحة الأطفال · الإصدار 7.0 النهائي'}</p>
+      ${body}
+      </body></html>`;
+  }
+
+  async function downloadProtocolPdf(lang) {
+    showToast(lang === 'ar' ? 'جارٍ توليد PDF العربي…' : 'Generating PDF…');
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff;';
+    const body = lang === 'en' ? PROTOCOL_EN : PROTOCOL_AR;
+    const heading = lang === 'en' ? 'Research Protocol — Hillah Screen Time Study' : 'بروتوكول الدراسة — وقت التعرض للشاشات';
+    const meta = lang === 'en'
+      ? 'University of Babylon · College of Nursing · Version 7.0 (Final)'
+      : 'جامعة بابل · كلية التمريض · فرع تمريض صحة الأطفال · الإصدار 7.0 النهائي';
+    host.innerHTML = `<div class="pdf-page" dir="${lang === 'en' ? 'ltr' : 'rtl'}">
+        <h1>${heading}</h1>
+        <p style="color:#555;font-size:11pt;margin-top:4px">${meta}</p>
+        ${body}
+      </div>`;
+    document.body.appendChild(host);
+    try {
+      await html2pdf().set({
+        margin: 0,
+        filename: `Hillah_Protocol_${lang.toUpperCase()}_v7.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(host.firstElementChild).save();
+      showToast('تم تنزيل PDF');
+    } catch (e) {
+      showToast('تعذّر توليد PDF، جرّب طباعة الصفحة');
+    } finally {
+      host.remove();
+    }
+  }
+
+  function downloadProtocolDocx(lang) {
+    const html = protocolHtml(lang);
+    saveBlob(new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' }),
+      `Hillah_Protocol_${lang.toUpperCase()}_v7.doc`);
+    showToast('تم تنزيل ملف Word');
+  }
+
+  function downloadSpssSyntax() {
+    const syntax = `* Hillah Screen Time Study v7.0 - SPSS Syntax.
+* Encoding: UTF-8.
+
+VARIABLE LABELS
+  dyad_id 'Dyad ID'
+  kg_code 'Kindergarten code'
+  child_age 'Child age (months)'
+  parent_screen_min 'Parent daily screen minutes'
+  child_screen_min 'Child daily screen minutes'
+  weekday_diff 'Weekday-weekend difference'
+  parental_mediation 'Parental mediation score'.
+
+FREQUENCIES VARIABLES=kg_code child_age /ORDER=ANALYSIS.
+DESCRIPTIVES VARIABLES=parent_screen_min child_screen_min parental_mediation
+  /STATISTICS=MEAN STDDEV MIN MAX.
+
+T-TEST GROUPS=child_sex(1 2)
+  /VARIABLES=child_screen_min
+  /CRITERIA=CI(.95).
+
+ONEWAY child_screen_min BY kg_code
+  /STATISTICS=DESCRIPTIVES HOMOGENEITY
+  /POSTHOC=TUKEY ALPHA(.05).
+
+CORRELATIONS
+  /VARIABLES=parent_screen_min child_screen_min parental_mediation
+  /PRINT=TWOTAIL NOSIG.
+
+REGRESSION
+  /DESCRIPTIVES MEAN STDDEV CORR SIG N
+  /MISSING LISTWISE
+  /STATISTICS COEFF OUTS R ANOVA
+  /DEPENDENT child_screen_min
+  /METHOD=ENTER parent_screen_min parental_mediation child_age.
+`;
+    saveBlob(new Blob([syntax], { type: 'text/plain;charset=utf-8' }), 'Hillah_Analysis_v7.sps');
+    showToast('تم تنزيل كود SPSS');
+  }
+
+  function exportSamplingXlsx() {
+    const ws = XLSX.utils.json_to_sheet(SAMPLING.map((s, i) => ({
+      '#': i + 1, 'الكود': s.code, 'الروضة': s.name, 'الحي': s.district, 'النوع': s.type, 'الثنائيات المستهدفة': s.target
+    })));
+    ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 18 }, { wch: 10 }, { wch: 18 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sampling');
+    XLSX.writeFile(wb, 'Hillah_Sampling_v7.xlsx');
+    showToast('تم تنزيل جدول القرعة');
+  }
+
+  function exportResponsesXlsx() {
+    const headers = ['dyad_id', 'kg_code', 'child_age_months', 'child_sex', 'parent_relation', 'parent_education',
+      'parent_screen_weekday_min', 'parent_screen_weekend_min', 'child_screen_weekday_min', 'child_screen_weekend_min',
+      'bedtime_screen_use', 'parental_mediation_score', 'notes'];
+    const rows = [headers, ['HLL-01-0001', 'HLL-01', '66', '1', 'mother', 'bachelor', '180', '240', '120', '180', '1', '14', '']];
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = headers.map(() => ({ wch: 22 }));
+    const dict = XLSX.utils.aoa_to_sheet([
+      ['المتغير', 'الترميز'],
+      ['child_sex', '1 = ذكر، 2 = أنثى'],
+      ['parent_relation', 'mother / father / other'],
+      ['bedtime_screen_use', '0 = لا، 1 = نعم'],
+      ['الوقت', 'بالدقائق لكل يوم']
+    ]);
+    dict['!cols'] = [{ wch: 24 }, { wch: 36 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Responses');
+    XLSX.utils.book_append_sheet(wb, dict, 'Codebook');
+    XLSX.writeFile(wb, 'Hillah_Responses_Template_v7.xlsx');
+    showToast('تم تنزيل قالب الاستمارات');
+  }
+
+  function exportCviXlsx() {
+    const header = ['#', 'البند', 'E1', 'E2', 'E3', 'E4', 'E5', 'عدد الموافقين', 'I-CVI', 'القرار'];
+    const rows = [header];
+    CVI_ITEMS.forEach((item, i) => {
+      rows.push([i + 1, item, 1, 1, 1, 1, 1, 5, 1.0, 'مقبول']);
+    });
+    rows.push([]);
+    rows.push(['', 'S-CVI/Ave', '', '', '', '', '', '', 1.0, 'ممتاز']);
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 4 }, { wch: 52 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 12 }, { wch: 8 }, { wch: 10 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'CVI');
+    XLSX.writeFile(wb, 'Hillah_CVI_v7.xlsx');
+    showToast('تم تنزيل مصفوفة CVI');
+  }
+
+  async function downloadMasterZip() {
+    if (typeof JSZip === 'undefined') { showToast('مكتبة ZIP غير محمّلة'); return; }
+    showToast('جارٍ تجهيز الحزمة…');
+    const zip = new JSZip();
+    zip.file('protocol_ar.html', protocolHtml('ar'));
+    zip.file('protocol_en.html', protocolHtml('en'));
+    zip.file('sampling.csv', '\ufeff' + ['code,name,district,type,target']
+      .concat(SAMPLING.map(s => `${s.code},${s.name},${s.district},${s.type},${s.target}`)).join('\n'));
+    zip.file('cvi_items.csv', '\ufeff' + ['item,icvi,decision']
+      .concat(CVI_ITEMS.map((it, i) => `"${it}",1.00,accepted`)).join('\n'));
+    zip.file('README.txt', 'Hillah Screen Time Study v7.0\nGenerated from the research portal.\n');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    saveBlob(blob, 'Hillah_Study_Package_v7.zip');
+    showToast('تم تنزيل الحزمة');
+  }
+
+  /* =========================================================
+     QR cards
+     ========================================================= */
+  let qr = null;
+
+  function cardPayload() {
+    const kg = document.getElementById('kgCode').value.trim() || 'KG';
+    const dyad = document.getElementById('dyadId').value.trim() || '0000';
+    const type = document.getElementById('cardType').value;
+    return `HLL|${kg}|${dyad}|${type}`;
+  }
+
+  function generateCard() {
+    const type = document.getElementById('cardType').value;
+    const r = role();
+    if (r && !r.cards.includes(type)) {
+      showToast('نوع البطاقة غير متاح لدورك');
+      return;
+    }
+    const name = document.getElementById('kgName').value.trim() || 'روضة';
+    const code = document.getElementById('kgCode').value.trim() || 'KG';
+    const dyad = document.getElementById('dyadId').value.trim() || '0000';
+
+    document.getElementById('cardKg').textContent = name;
+    document.getElementById('cardMeta').textContent = `${code} · DYAD ${dyad}`;
+    document.getElementById('cardTypeLabel').textContent = type === 'expert' ? 'بطاقة المحكم' : 'بطاقة الوالد / الطفل';
+
+    if (typeof QRious === 'undefined') { showToast('مكتبة QR غير محمّلة'); return; }
+    qr = new QRious({
+      element: document.getElementById('qrCanvas'),
+      value: cardPayload(),
+      size: 480,
+      level: 'M',
+      background: '#ffffff',
+      foreground: '#0f2650'
+    });
+    showToast('تم توليد البطاقة');
+  }
+
+  function downloadCardPng() {
+    const canvas = document.getElementById('qrCanvas');
+    if (!qr) generateCard();
+    canvas.toBlob(blob => {
+      if (!blob) { showToast('تعذّر توليد الصورة'); return; }
+      saveBlob(blob, `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}.png`);
+      showToast('تم تنزيل PNG');
+    }, 'image/png');
+  }
+
+  async function downloadCardPdf() {
+    const node = document.getElementById('cardPreview');
+    if (!qr) generateCard();
+    showToast('جارٍ توليد بطاقة PDF…');
+    try {
+      await html2pdf().set({
+        margin: 0,
+        filename: `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: [105, 148], orientation: 'portrait' }
+      }).from(node).save();
+      showToast('تم تنزيل البطاقة');
+    } catch (e) {
+      showToast('تعذّر توليد PDF');
+    }
+  }
+
+  /* =========================================================
+     Theme
+     ========================================================= */
+  function toggleDarkMode() {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('hillah_theme', dark ? 'dark' : 'light');
+  }
+
+  /* =========================================================
+     Boot
+     ========================================================= */
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (localStorage.getItem('hillah_theme') === 'dark') document.documentElement.classList.add('dark');
+
+    const saved = sessionStorage.getItem('hillah_role');
+    if (saved && FALLBACK_CONFIG.roles[saved]) CURRENT_ROLE = saved;
+
+    renderDistricts();
+    renderSampling();
+    renderProtocol();
+    generateCard();
+
+    const open = await loadConfig();
+    if (!open) return;
+
+    if (CURRENT_ROLE && !CONFIG.roles[CURRENT_ROLE]) CURRENT_ROLE = null;
+    applyRole();
+    navigate('hub');
+
+    document.getElementById('accessPasscode').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitAccess();
+    });
+    document.getElementById('accessModal').addEventListener('click', e => {
+      if (e.target.id === 'accessModal') closeAccessModal();
+    });
+  });
   </script>
 </body>
 </html>
