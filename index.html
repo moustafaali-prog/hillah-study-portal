@@ -43,6 +43,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <style>
     html { scroll-behavior: smooth; }
@@ -940,6 +941,14 @@ REGRESSION
     return `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}`;
   }
 
+  // html2canvas يفشل على العناصر داخل قسم مخفي، لذا نكشف صفحة البطاقات أثناء الالتقاط فقط
+  function withCardsPageVisible(run) {
+    const page = document.getElementById('page-cards');
+    const wasHidden = page.classList.contains('hidden');
+    if (wasHidden) page.classList.remove('hidden');
+    return Promise.resolve().then(run).finally(() => { if (wasHidden) page.classList.add('hidden'); });
+  }
+
   async function downloadCardPng() {
     if (!qr) generateCard();
     const fallbackQr = () => {
@@ -951,7 +960,9 @@ REGRESSION
     };
     if (typeof html2canvas !== 'function') { fallbackQr(); return; }
     try {
-      const canvas = await html2canvas(document.getElementById('cardPreview'), { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      const canvas = await withCardsPageVisible(() =>
+        html2canvas(document.getElementById('cardPreview'), { scale: 3, backgroundColor: '#ffffff', useCORS: true })
+      );
       canvas.toBlob(blob => {
         if (!blob) { fallbackQr(); return; }
         saveBlob(blob, cardFileBase() + '.png');
@@ -967,13 +978,13 @@ REGRESSION
     if (!qr) generateCard();
     showToast('جارٍ توليد بطاقة PDF…');
     try {
-      await html2pdf().set({
+      await withCardsPageVisible(() => html2pdf().set({
         margin: 0,
         filename: cardFileBase() + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
         jsPDF: { unit: 'mm', format: [105, 148], orientation: 'portrait' }
-      }).from(node).save();
+      }).from(node).save());
       showToast('تم تنزيل البطاقة');
     } catch (e) {
       showToast('تعذّر توليد PDF');
