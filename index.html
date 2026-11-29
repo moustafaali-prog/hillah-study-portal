@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="البوابة البحثية الموحدة لدراسة وقت التعرض للشاشات لدى الوالدين والطفل - جامعة بابل، كلية التمريض" />
+  <meta name="theme-color" content="#0f2650" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2650'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%D8%A8%3C/text%3E%3C/svg%3E">
   <title>البوابة البحثية الموحدة | جامعة بابل – كلية التمريض (دراسة الحلة v7.0 النهائي)</title>
 
   <!-- Tailwind CSS -->
@@ -58,6 +60,8 @@
     #protocolContent h3 { color: #0f2650; font-weight: 800; font-size: 0.95rem; margin-top: 1.1rem; }
     .dark #protocolContent h3 { color: #93b4fd; }
     .qr-box canvas, .qr-box img { width: 100% !important; height: auto !important; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -79,13 +83,13 @@
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 shrink-0 rounded-xl bg-brand-900 dark:bg-brand-600 text-white grid place-items-center font-extrabold text-sm">ب</div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-brand-900 dark:text-white truncate">البوابة البحثية الموحدة</h1>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight text-brand-900 dark:text-white">البوابة البحثية الموحدة</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">جامعة بابل · كلية التمريض · دراسة الحلة v7.0</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="roleBadge" onclick="openAccessModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25">
+        <button id="roleBadge" onclick="openAccessModal()" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25">
           وضع الزائر · دخول
         </button>
         <button onclick="toggleDarkMode()" class="w-9 h-9 grid place-items-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
@@ -104,7 +108,7 @@
     </nav>
 
     <!-- Mobile nav -->
-    <nav id="mobileNav" class="lg:hidden border-t border-slate-100 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+    <nav id="mobileNav" class="lg:hidden no-scrollbar border-t border-slate-100 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-[11px]">
       <button data-nav="hub" onclick="navigate('hub')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">1. المسار</button>
       <button data-nav="fieldguide" onclick="navigate('fieldguide')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">2. الميداني</button>
       <button data-nav="protocol" onclick="navigate('protocol')" class="nav-pill px-3 py-1.5 rounded-lg font-bold whitespace-nowrap">3. البروتوكول</button>
@@ -420,12 +424,12 @@
   </footer>
 
   <!-- ============ Access modal ============ -->
-  <div id="accessModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+  <div id="accessModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 card-shadow border border-slate-200 dark:border-slate-800">
-      <h3 class="text-base font-extrabold text-brand-900 dark:text-white mb-1">التحقق من الصلاحية</h3>
+      <h3 id="accessTitle" class="text-base font-extrabold text-brand-900 dark:text-white mb-1">التحقق من الصلاحية</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">أدخل كود الوصول المخصص لدورك.</p>
       <label for="accessPasscode" class="block text-xs font-bold mb-1">كود الوصول</label>
-      <input id="accessPasscode" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8"
+      <input id="accessPasscode" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="كود الوصول"
              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-center font-mono text-lg tracking-[0.4em] mb-1"
              placeholder="••••">
       <p id="accessError" class="hidden text-[11px] font-bold text-red-600 dark:text-red-400 mb-2">كود غير صحيح، حاول مرة أخرى.</p>
@@ -510,14 +514,18 @@
     sessionStorage.setItem('hillah_role', found);
     closeAccessModal();
     applyRole();
-    navigate('hub');
+    const target = PENDING_PAGE && can(PENDING_PAGE) ? PENDING_PAGE : 'hub';
+    PENDING_PAGE = null;
+    navigate(target);
     showToast('تم الدخول بصفة: ' + CONFIG.roles[found].label);
   }
 
   function logout() {
     CURRENT_ROLE = null;
+    PENDING_PAGE = null;
     sessionStorage.removeItem('hillah_role');
     applyRole();
+    generateCard(true);
     navigate('hub');
     showToast('تم الخروج إلى وضع الزائر');
   }
@@ -528,11 +536,11 @@
     if (r) {
       badge.textContent = 'الدور: ' + r.label + ' · خروج';
       badge.onclick = logout;
-      badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-200 dark:hover:bg-emerald-500/25';
+      badge.className = 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-200 dark:hover:bg-emerald-500/25';
     } else {
       badge.textContent = 'وضع الزائر · دخول';
       badge.onclick = openAccessModal;
-      badge.className = 'px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25';
+      badge.className = 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 dark:hover:bg-amber-500/25';
     }
     document.getElementById('adminPanel').classList.toggle('hidden', CURRENT_ROLE !== 'supervisor');
     document.getElementById('guestNotice').classList.toggle('hidden', !!r);
@@ -544,6 +552,7 @@
     if (!allowedCards.includes(select.value)) select.value = allowedCards[0];
 
     updateNavLocks();
+    if (document.getElementById('qrCanvas')) generateCard(true);
   }
 
   function updateNavLocks() {
@@ -561,9 +570,12 @@
   /* =========================================================
      Navigation
      ========================================================= */
+  let PENDING_PAGE = null;
+
   function navigate(page) {
     if (!PAGES.includes(page)) page = 'hub';
     if (page !== 'hub' && !can(page)) {
+      PENDING_PAGE = page;
       openAccessModal();
       showToast('هذا القسم يتطلب كود وصول');
       return;
@@ -897,11 +909,11 @@ REGRESSION
     return `HLL|${kg}|${dyad}|${type}`;
   }
 
-  function generateCard() {
+  function generateCard(silent) {
     const type = document.getElementById('cardType').value;
     const r = role();
     if (r && !r.cards.includes(type)) {
-      showToast('نوع البطاقة غير متاح لدورك');
+      if (!silent) showToast('نوع البطاقة غير متاح لدورك');
       return;
     }
     const name = document.getElementById('kgName').value.trim() || 'روضة';
@@ -921,17 +933,33 @@ REGRESSION
       background: '#ffffff',
       foreground: '#0f2650'
     });
-    showToast('تم توليد البطاقة');
+    if (!silent) showToast('تم توليد البطاقة');
   }
 
-  function downloadCardPng() {
-    const canvas = document.getElementById('qrCanvas');
+  function cardFileBase() {
+    return `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}`;
+  }
+
+  async function downloadCardPng() {
     if (!qr) generateCard();
-    canvas.toBlob(blob => {
-      if (!blob) { showToast('تعذّر توليد الصورة'); return; }
-      saveBlob(blob, `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}.png`);
-      showToast('تم تنزيل PNG');
-    }, 'image/png');
+    const fallbackQr = () => {
+      document.getElementById('qrCanvas').toBlob(blob => {
+        if (!blob) { showToast('تعذّر توليد الصورة'); return; }
+        saveBlob(blob, cardFileBase() + '_QR.png');
+        showToast('تم تنزيل PNG (رمز QR فقط)');
+      }, 'image/png');
+    };
+    if (typeof html2canvas !== 'function') { fallbackQr(); return; }
+    try {
+      const canvas = await html2canvas(document.getElementById('cardPreview'), { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      canvas.toBlob(blob => {
+        if (!blob) { fallbackQr(); return; }
+        saveBlob(blob, cardFileBase() + '.png');
+        showToast('تم تنزيل البطاقة PNG');
+      }, 'image/png');
+    } catch (e) {
+      fallbackQr();
+    }
   }
 
   async function downloadCardPdf() {
@@ -941,7 +969,7 @@ REGRESSION
     try {
       await html2pdf().set({
         margin: 0,
-        filename: `Hillah_Card_${document.getElementById('kgCode').value.trim() || 'KG'}_${document.getElementById('dyadId').value.trim() || '0000'}.pdf`,
+        filename: cardFileBase() + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
         jsPDF: { unit: 'mm', format: [105, 148], orientation: 'portrait' }
@@ -958,13 +986,18 @@ REGRESSION
   function toggleDarkMode() {
     const dark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('hillah_theme', dark ? 'dark' : 'light');
+    const btn = document.querySelector('[onclick="toggleDarkMode()"]');
+    if (btn) btn.textContent = dark ? '☀️' : '🌙';
   }
 
   /* =========================================================
      Boot
      ========================================================= */
   document.addEventListener('DOMContentLoaded', async () => {
-    if (localStorage.getItem('hillah_theme') === 'dark') document.documentElement.classList.add('dark');
+    const darkStart = localStorage.getItem('hillah_theme') === 'dark';
+    if (darkStart) document.documentElement.classList.add('dark');
+    const themeBtn = document.querySelector('[onclick="toggleDarkMode()"]');
+    if (themeBtn) themeBtn.textContent = darkStart ? '☀️' : '🌙';
 
     const saved = sessionStorage.getItem('hillah_role');
     if (saved && FALLBACK_CONFIG.roles[saved]) CURRENT_ROLE = saved;
@@ -972,7 +1005,7 @@ REGRESSION
     renderDistricts();
     renderSampling();
     renderProtocol();
-    generateCard();
+    generateCard(true);
 
     const open = await loadConfig();
     if (!open) return;
@@ -986,6 +1019,9 @@ REGRESSION
     });
     document.getElementById('accessModal').addEventListener('click', e => {
       if (e.target.id === 'accessModal') closeAccessModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('accessModal').classList.contains('hidden')) closeAccessModal();
     });
   });
   </script>
